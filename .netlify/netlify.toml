@@ -1,0 +1,30 @@
+plugins = []
+headers = []
+redirects = []
+
+[images]
+remote_images = ["https://s\\.winoper\\.com/.*"]
+
+[functions]
+
+[functions."*"]
+
+[build]
+publish = "/Users/vahidmohammadi/projects/tripup/dist"
+publishOrigin = "config"
+commandOrigin = "config"
+command = "npm run build"
+
+[build.environment]
+
+[build.processing]
+
+[build.processing.css]
+
+[build.processing.html]
+
+[build.processing.images]
+
+[build.processing.js]
+
+[build.services]

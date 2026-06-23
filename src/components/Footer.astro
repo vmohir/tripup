@@ -1,0 +1,275 @@
+---
+const categories = [
+  'طبیعت‌گردی', 'کوهنوردی', 'رودتریپ', 'اکوتوریسم',
+  'تور گیلان', 'تور مازندران', 'تور اردبیل', 'تور آذربایجان',
+  'تور اصفهان', 'تور کرمانشاه', 'ورزش‌های آبی', 'سافاری',
+];
+---
+
+<footer class="footer">
+  <div class="footer-wave">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,60 L0,60 Z" fill="currentColor"/>
+    </svg>
+  </div>
+
+  <div class="footer-body">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <span class="logo-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          تریپ‌آپ
+        </div>
+        <p class="footer-desc">
+          تریپ‌آپ یک برند گردشگری زیرمجموعه آژانس مسافرتی مهربانان است.
+          ما در حوزه طبیعت‌گردی و گردشگری داخل ایران فعالیت می‌کنیم.
+        </p>
+        <div class="footer-contact">
+          <a href="tel:09335544559" class="contact-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.06 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span dir="ltr">09335544559</span>
+          </a>
+          <a href="mailto:sinaaghakhani.sa@gmail.com" class="contact-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/>
+              <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            sinaaghakhani.sa@gmail.com
+          </a>
+          <div class="contact-item">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            تهران، امیرآباد شمالی
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-links-col">
+        <h4 class="footer-heading">دسترسی سریع</h4>
+        <ul class="footer-links">
+          <li><a href="/">صفحه اصلی</a></li>
+          <li><a href="/#tours">همه تورها</a></li>
+          <li><a href="/tracking">پیگیری سفر</a></li>
+          <li><a href="/#contact">تماس با ما</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-links-col">
+        <h4 class="footer-heading">دسته‌بندی تورها</h4>
+        <div class="footer-tags">
+          {categories.map(cat => (
+            <a href={`/#tours`} class="footer-tag">{cat}</a>
+          ))}
+        </div>
+      </div>
+
+      <div class="footer-newsletter">
+        <h4 class="footer-heading">عضویت در خبرنامه</h4>
+        <p>برای اطلاع از تورهای جدید شماره موبایل خود را وارد کنید</p>
+        <form class="newsletter-form" onsubmit="return false">
+          <input type="tel" placeholder="شماره موبایل" dir="ltr" />
+          <button type="submit">عضو شو</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© ۱۴۰۴ تریپ‌آپ — تمام حقوق محفوظ است</p>
+      <p>پلتفرم: <a href="https://winoper.com" target="_blank" rel="noopener">وین‌اوپر</a></p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: 6rem;
+    color: white;
+  }
+
+  .footer-wave {
+    color: var(--green-800);
+    line-height: 0;
+    margin-bottom: -1px;
+  }
+
+  .footer-wave svg {
+    width: 100%;
+    height: 60px;
+    display: block;
+  }
+
+  .footer-body {
+    background: var(--green-800);
+    padding: 3rem 0 2rem;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-grid { grid-template-columns: 2fr 1fr 1.5fr 1.5fr; gap: 3rem; }
+  }
+
+  .footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.3rem;
+    font-weight: 800;
+    margin-bottom: 0.85rem;
+  }
+
+  .logo-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+  }
+
+  .footer-desc {
+    font-size: 0.85rem;
+    line-height: 1.8;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.83rem;
+    color: rgba(255,255,255,0.8);
+    transition: color 0.15s;
+  }
+
+  a.contact-item:hover { color: var(--green-300); }
+
+  .footer-heading {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--green-300);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .footer-links a {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.75);
+    transition: color 0.15s;
+  }
+
+  .footer-links a:hover { color: white; }
+
+  .footer-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .footer-tag {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    padding: 3px 10px;
+    border-radius: 20px;
+    transition: all 0.15s;
+  }
+
+  .footer-tag:hover {
+    background: rgba(255,255,255,0.18);
+    color: white;
+  }
+
+  .footer-newsletter p {
+    font-size: 0.83rem;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .newsletter-form {
+    display: flex;
+    gap: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .newsletter-form input {
+    flex: 1;
+    padding: 0.6rem 0.85rem;
+    background: rgba(255,255,255,0.08);
+    border: none;
+    color: white;
+    font-size: 0.85rem;
+    outline: none;
+  }
+
+  .newsletter-form input::placeholder { color: rgba(255,255,255,0.4); }
+
+  .newsletter-form button {
+    padding: 0.6rem 1rem;
+    background: var(--green-500);
+    color: white;
+    border: none;
+    font-size: 0.83rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .newsletter-form button:hover { background: var(--green-400); }
+
+  .footer-bottom {
+    background: var(--green-900);
+    padding: 1rem 0;
+  }
+
+  .footer-bottom-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .footer-bottom a { color: rgba(255,255,255,0.7); }
+  .footer-bottom a:hover { color: white; }
+</style>

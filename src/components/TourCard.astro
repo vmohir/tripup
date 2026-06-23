@@ -1,0 +1,176 @@
+---
+import type { Tour } from '../data/tours';
+import { formatPrice, cardImageAttrs } from '../data/tours';
+
+interface Props {
+  tour: Tour;
+}
+const { tour } = Astro.props;
+
+const categoryLabels: Record<string, string> = {
+  nature: 'طبیعت‌گردی',
+  mountaineering: 'کوهنوردی',
+  iran: 'گردشگری ایران',
+  water: 'ورزش آبی',
+  world: 'خارجی',
+};
+---
+
+<a href={`/tour/${tour.slug}`} class="tour-card">
+  <div class="card-image">
+    <img {...cardImageAttrs(tour.image)} alt={tour.title} loading="lazy" />
+    <span class="badge badge-category">{categoryLabels[tour.category] || tour.category}</span>
+  </div>
+
+  <div class="card-body">
+    <h3 class="card-title">{tour.title}</h3>
+    <p class="card-destination">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
+        <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      {tour.destination}
+    </p>
+
+    <div class="card-meta">
+      <div class="meta-item">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
+          <line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2"/>
+          <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/>
+          <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        {tour.dateStart}{tour.dateEnd !== tour.dateStart ? ` تا ${tour.dateEnd}` : ''}
+      </div>
+    </div>
+
+    <div class="card-footer">
+      <div class="card-price">
+        <span class="price-label">از</span>
+        <span class="price-value">{formatPrice(tour.price)}</span>
+        <span class="price-label">نفر</span>
+      </div>
+      <span class="card-cta">مشاهده تور</span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .tour-card {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--stone-200);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .tour-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.12);
+    border-color: var(--green-200);
+  }
+
+  .card-image {
+    position: relative;
+    aspect-ratio: 16/10;
+    overflow: hidden;
+  }
+
+  .card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+
+  .tour-card:hover .card-image img { transform: scale(1.05); }
+
+  .badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+    background: rgba(22, 163, 74, 0.88);
+    color: white;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1rem 1.1rem 1.1rem;
+    flex: 1;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--stone-800);
+    line-height: 1.4;
+  }
+
+  .card-destination {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.82rem;
+    color: var(--stone-500);
+  }
+
+  .card-meta { display: flex; gap: 1rem; }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--stone-500);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--stone-100);
+  }
+
+  .card-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+  }
+
+  .price-label { font-size: 0.75rem; color: var(--stone-400); }
+
+  .price-value {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--green-700);
+  }
+
+  .card-cta {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--green-600);
+    background: var(--green-50);
+    padding: 5px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--green-200);
+    transition: all 0.15s;
+  }
+
+  .tour-card:hover .card-cta {
+    background: var(--green-600);
+    color: white;
+    border-color: var(--green-600);
+  }
+</style>
