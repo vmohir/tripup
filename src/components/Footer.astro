@@ -1,12 +1,66 @@
 ---
+import { fetchCached } from '../data/api';
+
 const categories = [
   'طبیعت‌گردی', 'کوهنوردی', 'رودتریپ', 'اکوتوریسم',
   'تور گیلان', 'تور مازندران', 'تور اردبیل', 'تور آذربایجان',
   'تور اصفهان', 'تور کرمانشاه', 'ورزش‌های آبی', 'سافاری',
 ];
+
+const siteData = await fetchCached<any>('https://api.winoper.com/api/sale-website/public/tripup');
+const meta = siteData?.saleWebsite?.metaData;
+
+const stats = [
+  {
+    value: meta?.toursHeldCount?.toLocaleString('fa-IR') ?? '—',
+    label: 'تور برگزار شده',
+    icon: `<path d="M3 18h18" stroke-linecap="round"/>
+           <path d="M12 3L5 18h14L12 3z" stroke-linejoin="round"/>
+           <path d="M9.5 10.5l2.5-5 2.5 5" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  {
+    value: meta?.toursHeldDayCount != null ? meta.toursHeldDayCount.toLocaleString('fa-IR') + '+' : '—',
+    label: 'روز تجربه',
+    icon: `<circle cx="12" cy="12" r="10"/>
+           <polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88" fill="currentColor" stroke="none"/>`,
+  },
+  {
+    value: meta?.onlineSaleCount != null ? meta.onlineSaleCount.toLocaleString('fa-IR') + '+' : '—',
+    label: 'خرید آنلاین',
+    icon: `<rect x="2" y="5" width="20" height="14" rx="2"/>
+           <line x1="2" y1="10" x2="22" y2="10" stroke-linecap="round"/>
+           <line x1="6" y1="15" x2="10" y2="15" stroke-linecap="round"/>`,
+  },
+  {
+    value: meta?.passengersCount != null ? meta.passengersCount.toLocaleString('fa-IR') + '+' : '—',
+    label: 'مسافر',
+    icon: `<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round"/>
+           <circle cx="9" cy="7" r="4"/>
+           <path d="M23 21v-2a4 4 0 00-3-3.87" stroke-linecap="round"/>
+           <path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round"/>`,
+  },
+];
 ---
 
 <footer class="footer">
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="container stats-grid">
+      {stats.map(stat => (
+        <div class="stat-item">
+          <div class="stat-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.75"
+                 stroke-linecap="round" stroke-linejoin="round"
+                 set:html={stat.icon} />
+          </div>
+          <span class="stat-value">{stat.value}</span>
+          <span class="stat-label">{stat.label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+
   <div class="footer-wave">
     <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
       <path d="M0,40 C360,80 1080,0 1440,40 L1440,60 L0,60 Z" fill="currentColor"/>
@@ -94,6 +148,55 @@ const categories = [
   .footer {
     margin-top: 6rem;
     color: white;
+  }
+
+  /* ── Stats strip ── */
+  .stats-strip {
+    background: var(--green-700);
+    padding: 3rem 0;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .stats-grid { grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 14px;
+    color: var(--green-200);
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-value {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 800;
+    color: white;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.65);
+    font-weight: 500;
   }
 
   .footer-wave {

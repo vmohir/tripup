@@ -9,7 +9,6 @@ import { fetchCached } from '../data/api';
 
 const SITE_API = 'https://api.winoper.com/api/sale-website/public/tripup';
 const siteData = await fetchCached<any>(SITE_API);
-const meta     = siteData?.saleWebsite?.metaData;
 const tours: ApiTour[] = (siteData?.saleWebsite?.futureTours ?? []).map((t: any) => ({
   id:                t.id,
   title:             t.title,
@@ -26,30 +25,12 @@ const tours: ApiTour[] = (siteData?.saleWebsite?.futureTours ?? []).map((t: any)
 
 const heroTours = tours.slice(0, 5);
 const styles    = [...new Set(tours.map(t => t.style))];
-const stats = [
-  { value: meta?.toursHeldCount?.toLocaleString('fa-IR') ?? '—', label: 'تور برگزار شده' },
-  { value: meta?.toursHeldDayCount != null ? meta.toursHeldDayCount.toLocaleString('fa-IR') + '+' : '—', label: 'روز تجربه' },
-  { value: meta?.onlineSaleCount  != null ? meta.onlineSaleCount.toLocaleString('fa-IR')  + '+' : '—', label: 'خرید آنلاین' },
-  { value: meta?.passengersCount  != null ? meta.passengersCount.toLocaleString('fa-IR')  + '+' : '—', label: 'مسافر' },
-];
 ---
 
 <Layout>
   <Header transparent />
 
   <HeroSlider tours={heroTours} />
-
-  <!-- Stats -->
-  <section class="stats-section">
-    <div class="container stats-grid">
-      {stats.map(stat => (
-        <div class="stat-card">
-          <span class="stat-value">{stat.value}</span>
-          <span class="stat-label">{stat.label}</span>
-        </div>
-      ))}
-    </div>
-  </section>
 
   <!-- Tours -->
   <section class="tours-section" id="tours">
@@ -163,45 +144,6 @@ const stats = [
 
   .btn-outline-white { background: transparent; color: white; border-color: rgba(255,255,255,0.5); }
   .btn-outline-white:hover { background: rgba(255,255,255,0.1); border-color: white; }
-
-  .stats-section {
-    background: white;
-    border-bottom: 1px solid var(--stone-100);
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @media (min-width: 640px) {
-    .stats-grid { grid-template-columns: repeat(4, 1fr); }
-  }
-
-  .stat-card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 2rem 1rem;
-    border-left: 1px solid var(--stone-100);
-    text-align: center;
-  }
-
-  .stat-card:last-child { border-left: none; }
-
-  .stat-value {
-    font-size: clamp(1.6rem, 4vw, 2.4rem);
-    font-weight: 800;
-    color: var(--green-700);
-    line-height: 1;
-    margin-bottom: 0.4rem;
-  }
-
-  .stat-label {
-    font-size: 0.85rem;
-    color: var(--stone-500);
-    font-weight: 500;
-  }
 
   .tours-section { padding: 5rem 0; }
 
