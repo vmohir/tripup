@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local Netlify folder
+.netlify
+
+# Playwright test artifacts
+.playwright-mcp/
+
+# Deno lockfile (not used in this project)
+deno.lock
