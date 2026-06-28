@@ -82,7 +82,7 @@ function dateRange(t: ApiTour) {
               type="button"
               aria-label={`مشاهده تور ${s.title}`}
             >
-              <img src={s.photo} alt={s.title} loading="lazy" />
+              <img src={s.thumbPhoto ?? s.photo} alt={s.title} loading="lazy" />
               <div class="hs-card-ov">
                 <p class="hs-card-name">{s.title}</p>
                 <p class="hs-card-date">{dateRange(s)}</p>

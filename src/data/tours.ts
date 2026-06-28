@@ -5,7 +5,8 @@ export interface ApiTour {
   price: number;
   start: string;   // ISO datetime
   end: string;     // ISO datetime
-  photo: string;   // CDN URL
+  photo: string;       // CDN URL — used as hero background
+  thumbPhoto?: string; // alternate photo for card thumbnails
   cityName: string;
   style: string;   // e.g. "طبيعت گردي"
   styleId: number;

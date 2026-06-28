@@ -23,8 +23,17 @@ const tours: ApiTour[] = (siteData?.saleWebsite?.futureTours ?? []).map((t: any)
   tags:              t.tags ?? [],
 }));
 
-const heroTours = tours.slice(0, 5);
-const styles    = [...new Set(tours.map(t => t.style))];
+const heroTours = await Promise.all(
+  tours.slice(0, 5).map(async (tour) => {
+    const detail = await fetchCached<any>(
+      `https://api.winoper.com/api/Tour/${tour.id}?sellerId=305`
+    );
+    const photos: string[] = detail?.photos ?? [];
+    const thumbPhoto = photos.find(p => p !== tour.photo);
+    return thumbPhoto ? { ...tour, thumbPhoto } : tour;
+  })
+);
+const styles = [...new Set(tours.map(t => t.style))];
 ---
 
 <Layout>
