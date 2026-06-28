@@ -1,25 +1,20 @@
 ---
-import type { Tour } from '../data/tours';
-import { formatPrice, cardImageAttrs } from '../data/tours';
+import type { ApiTour } from '../data/tours';
+import { formatPrice, formatDate, cardImageAttrs } from '../data/tours';
 
 interface Props {
-  tour: Tour;
+  tour: ApiTour;
 }
 const { tour } = Astro.props;
 
-const categoryLabels: Record<string, string> = {
-  nature: 'طبیعت‌گردی',
-  mountaineering: 'کوهنوردی',
-  iran: 'گردشگری ایران',
-  water: 'ورزش آبی',
-  world: 'خارجی',
-};
+const dateStart = formatDate(tour.start);
+const dateEnd   = formatDate(tour.end);
 ---
 
-<a href={`/tour/${tour.slug}`} class="tour-card">
+<a href={`/tour/${tour.id}`} class="tour-card">
   <div class="card-image">
-    <img {...cardImageAttrs(tour.image)} alt={tour.title} loading="lazy" />
-    <span class="badge badge-category">{categoryLabels[tour.category] || tour.category}</span>
+    <img {...cardImageAttrs(tour.photo)} alt={tour.title} loading="lazy" />
+    <span class="badge badge-category">{tour.style}</span>
   </div>
 
   <div class="card-body">
@@ -29,7 +24,7 @@ const categoryLabels: Record<string, string> = {
         <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
         <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
       </svg>
-      {tour.destination}
+      {tour.cityName}
     </p>
 
     <div class="card-meta">
@@ -40,8 +35,13 @@ const categoryLabels: Record<string, string> = {
           <line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/>
           <line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/>
         </svg>
-        {tour.dateStart}{tour.dateEnd !== tour.dateStart ? ` تا ${tour.dateEnd}` : ''}
+        {dateStart}{dateEnd !== dateStart ? ` تا ${dateEnd}` : ''}
       </div>
+      {tour.remainingCapacity <= 5 && (
+        <div class="meta-item meta-urgent">
+          تنها {tour.remainingCapacity.toLocaleString('fa-IR')} جای خالی
+        </div>
+      )}
     </div>
 
     <div class="card-footer">
@@ -124,7 +124,7 @@ const categoryLabels: Record<string, string> = {
     color: var(--stone-500);
   }
 
-  .card-meta { display: flex; gap: 1rem; }
+  .card-meta { display: flex; gap: 1rem; flex-wrap: wrap; }
 
   .meta-item {
     display: flex;
@@ -132,6 +132,11 @@ const categoryLabels: Record<string, string> = {
     gap: 4px;
     font-size: 0.78rem;
     color: var(--stone-500);
+  }
+
+  .meta-urgent {
+    color: #c2410c;
+    font-weight: 600;
   }
 
   .card-footer {

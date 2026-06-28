@@ -3,11 +3,29 @@ import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TourCard from '../components/TourCard.astro';
-import { tours, categories, heroImageAttrs } from '../data/tours';
+import HeroSlider from '../components/HeroSlider.astro';
+import type { ApiTour } from '../data/tours';
+import { fetchCached } from '../data/api';
 
-const siteData = await fetch('https://api.winoper.com/api/sale-website/public/tripup')
-  .then(r => r.json()).catch(() => null);
-const meta = siteData?.saleWebsite?.metaData;
+const SITE_API = 'https://api.winoper.com/api/sale-website/public/tripup';
+const siteData = await fetchCached<any>(SITE_API);
+const meta     = siteData?.saleWebsite?.metaData;
+const tours: ApiTour[] = (siteData?.saleWebsite?.futureTours ?? []).map((t: any) => ({
+  id:                t.id,
+  title:             t.title,
+  price:             t.price,
+  start:             t.start,
+  end:               t.end,
+  photo:             t.photo,
+  cityName:          t.cityName,
+  style:             t.style,
+  styleId:           t.styleId,
+  remainingCapacity: t.remainingCapacity,
+  tags:              t.tags ?? [],
+}));
+
+const heroTours = tours.slice(0, 5);
+const styles    = [...new Set(tours.map(t => t.style))];
 const stats = [
   { value: meta?.toursHeldCount?.toLocaleString('fa-IR') ?? '—', label: 'تور برگزار شده' },
   { value: meta?.toursHeldDayCount != null ? meta.toursHeldDayCount.toLocaleString('fa-IR') + '+' : '—', label: 'روز تجربه' },
@@ -17,34 +35,9 @@ const stats = [
 ---
 
 <Layout>
-  <Header />
+  <Header transparent />
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="hero-bg">
-      <img {...heroImageAttrs('https://s.winoper.com/winoper/Tour-d40e9266.jpeg')} alt="طبیعت ایران" />
-      <div class="hero-overlay"></div>
-    </div>
-    <div class="container hero-content">
-      <div class="hero-badge">۱۱۶۶ تور برگزار شده</div>
-      <h1 class="hero-title">
-        سفر به قلب<br />
-        <span>طبیعت ایران</span>
-      </h1>
-      <p class="hero-subtitle">
-        تورهای طبیعت‌گردی، کوهنوردی و گردشگری با راهنمایان مجرب
-      </p>
-      <div class="hero-actions">
-        <a href="#tours" class="btn btn-primary">مشاهده تورها</a>
-        <a href="tel:09335544559" class="btn btn-outline">مشاوره رایگان</a>
-      </div>
-    </div>
-    <div class="hero-scroll">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-        <path d="M12 5v14M5 12l7 7 7-7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </div>
-  </section>
+  <HeroSlider tours={heroTours} />
 
   <!-- Stats -->
   <section class="stats-section">
@@ -66,26 +59,28 @@ const stats = [
         <p class="section-subtitle">تورهای آماده برای ثبت‌نام را ببینید</p>
       </div>
 
-      <!-- Category Filter -->
-      <div class="filter-bar" id="filterBar">
-        {categories.map(cat => (
-          <button
-            class={`filter-btn ${cat.id === 'all' ? 'active' : ''}`}
-            data-category={cat.id}
-          >
-            {cat.label}
-          </button>
-        ))}
-      </div>
+      <!-- Category Filter (only shown when multiple styles exist) -->
+      {styles.length > 1 && (
+        <div class="filter-bar" id="filterBar">
+          <button class="filter-btn active" data-style="">همه تورها</button>
+          {styles.map(style => (
+            <button class="filter-btn" data-style={style}>{style}</button>
+          ))}
+        </div>
+      )}
 
       <!-- Tour Grid -->
-      <div class="tours-grid" id="toursGrid">
-        {tours.map(tour => (
-          <div class="tour-item" data-category={tour.category}>
-            <TourCard tour={tour} />
-          </div>
-        ))}
-      </div>
+      {tours.length > 0 ? (
+        <div class="tours-grid" id="toursGrid">
+          {tours.map(tour => (
+            <div class="tour-item" data-style={tour.style}>
+              <TourCard tour={tour} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="no-tours">در حال حاضر تور فعالی وجود ندارد.</p>
+      )}
     </div>
   </section>
 
@@ -136,110 +131,21 @@ const stats = [
 
 <script>
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-  const tourItems = document.querySelectorAll<HTMLElement>('.tour-item');
+  const tourItems  = document.querySelectorAll<HTMLElement>('.tour-item');
 
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      const cat = btn.dataset.category;
+      const style = btn.dataset.style;
       tourItems.forEach(item => {
-        if (cat === 'all' || item.dataset.category === cat) {
-          item.style.display = '';
-        } else {
-          item.style.display = 'none';
-        }
+        item.style.display = (!style || item.dataset.style === style) ? '' : 'none';
       });
     });
   });
 </script>
 
 <style>
-  .hero {
-    position: relative;
-    min-height: 90vh;
-    display: flex;
-    align-items: center;
-    overflow: hidden;
-  }
-
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-  }
-
-  .hero-bg img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center 30%;
-  }
-
-  .hero-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(20,83,45,0.85) 0%, rgba(0,0,0,0.5) 100%);
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 1;
-    color: white;
-    padding-top: 4rem;
-    padding-bottom: 4rem;
-  }
-
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(255,255,255,0.15);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.25);
-    padding: 6px 16px;
-    border-radius: 20px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    margin-bottom: 1.5rem;
-    color: var(--green-200);
-  }
-
-  .hero-title {
-    font-size: clamp(2.2rem, 6vw, 4rem);
-    font-weight: 800;
-    line-height: 1.25;
-    margin-bottom: 1rem;
-  }
-
-  .hero-title span { color: var(--green-300); }
-
-  .hero-subtitle {
-    font-size: clamp(1rem, 2vw, 1.2rem);
-    color: rgba(255,255,255,0.8);
-    margin-bottom: 2.5rem;
-    max-width: 480px;
-  }
-
-  .hero-actions {
-    display: flex;
-    gap: 1rem;
-    flex-wrap: wrap;
-  }
-
-  .hero-scroll {
-    position: absolute;
-    bottom: 2rem;
-    left: 50%;
-    transform: translateX(-50%);
-    animation: bounce 2s infinite;
-    opacity: 0.6;
-  }
-
-  @keyframes bounce {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    50% { transform: translateX(-50%) translateY(8px); }
-  }
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -251,12 +157,6 @@ const stats = [
     transition: all 0.2s;
     border: 2px solid transparent;
   }
-
-  .btn-primary { background: var(--green-500); color: white; }
-  .btn-primary:hover { background: var(--green-400); transform: translateY(-2px); }
-
-  .btn-outline { background: transparent; color: white; border-color: rgba(255,255,255,0.5); }
-  .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: white; }
 
   .btn-white { background: white; color: var(--green-700); }
   .btn-white:hover { background: var(--green-50); transform: translateY(-2px); }
@@ -304,6 +204,12 @@ const stats = [
   }
 
   .tours-section { padding: 5rem 0; }
+
+  .no-tours {
+    text-align: center;
+    color: var(--stone-500);
+    padding: 3rem 0;
+  }
 
   .section-header {
     text-align: center;

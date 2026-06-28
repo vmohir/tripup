@@ -1,4 +1,9 @@
 ---
+interface Props {
+  transparent?: boolean;
+}
+const { transparent = false } = Astro.props;
+
 const navLinks = [
   { href: '/', label: 'صفحه اصلی' },
   { href: '/tracking', label: 'پیگیری و کنسلی سفر' },
@@ -6,18 +11,21 @@ const navLinks = [
 const currentPath = Astro.url.pathname;
 ---
 
-<header class="header">
+<header class:list={['header', { 'is-transparent': transparent }]} id="siteHeader">
   <div class="container header-inner">
+
+    <!-- Logo (right in RTL) -->
     <a href="/" class="logo">
       <span class="logo-icon">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
           <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       </span>
       <span class="logo-text">تریپ‌آپ</span>
     </a>
 
-    <nav class="nav">
+    <!-- Nav pill (absolutely centered) -->
+    <nav class="nav" id="desktopNav">
       {navLinks.map(link => (
         <a href={link.href} class={`nav-link ${currentPath === link.href ? 'active' : ''}`}>
           {link.label}
@@ -25,18 +33,21 @@ const currentPath = Astro.url.pathname;
       ))}
     </nav>
 
+    <!-- Phone button (left in RTL) -->
     <a href="tel:09335544559" class="header-phone">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
         <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.06 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       ۰۹۳۳۵۵۴۴۵۵۹
     </a>
 
+    <!-- Hamburger (mobile only) -->
     <button class="menu-toggle" id="menuToggle" aria-label="منو">
       <span></span><span></span><span></span>
     </button>
   </div>
 
+  <!-- Mobile dropdown -->
   <div class="mobile-nav" id="mobileNav">
     {navLinks.map(link => (
       <a href={link.href} class="mobile-nav-link">{link.label}</a>
@@ -47,97 +58,175 @@ const currentPath = Astro.url.pathname;
 
 <script>
   const toggle = document.getElementById('menuToggle');
-  const nav = document.getElementById('mobileNav');
-  toggle?.addEventListener('click', () => nav?.classList.toggle('open'));
+  const mobileNav = document.getElementById('mobileNav');
+  const header = document.getElementById('siteHeader');
+
+  toggle?.addEventListener('click', () => mobileNav?.classList.toggle('open'));
+
+  if (header?.classList.contains('is-transparent')) {
+    const update = () => header.classList.toggle('scrolled', window.scrollY > 60);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
 </script>
 
 <style>
+  /* ── Base ── */
   .header {
     position: sticky;
     top: 0;
-    z-index: 100;
+    z-index: 200;
     background: rgba(255,255,255,0.95);
-    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--stone-200);
+    box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  /* ── Transparent (fixed, overlays hero) ── */
+  .header.is-transparent {
+    position: fixed;
+    left: 0;
+    right: 0;
+    background: transparent;
+    border-bottom-color: transparent;
+    box-shadow: none;
+  }
+
+  .header.is-transparent.scrolled {
+    background: rgba(255,255,255,0.95);
+    border-bottom-color: var(--stone-200);
     box-shadow: 0 1px 8px rgba(0,0,0,0.06);
   }
 
+  /* ── Inner row ── */
   .header-inner {
+    position: relative;       /* anchor for absolute nav pill */
     display: flex;
     align-items: center;
-    gap: 2rem;
-    height: 64px;
+    height: 68px;
   }
 
+  /* ── Logo ── */
   .logo {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     font-weight: 800;
-    font-size: 1.25rem;
+    font-size: 1.2rem;
     color: var(--green-700);
     flex-shrink: 0;
+    transition: color 0.35s ease;
+    text-decoration: none;
   }
 
   .logo-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     background: var(--green-600);
     color: white;
     border-radius: 10px;
+    transition: background 0.35s ease;
   }
 
+  .is-transparent:not(.scrolled) .logo { color: white; }
+  .is-transparent:not(.scrolled) .logo-icon {
+    background: rgba(255,255,255,0.2);
+  }
+
+  /* ── Nav pill (centered absolutely) ── */
   .nav {
     display: none;
-    gap: 0.25rem;
-    flex: 1;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 3px;
+    padding: 5px;
+    border-radius: 999px;
+    /* solid state */
+    background: rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.08);
+    transition: background 0.35s ease, border-color 0.35s ease;
+    white-space: nowrap;
   }
 
-  @media (min-width: 768px) {
-    .nav { display: flex; }
+  @media (min-width: 768px) { .nav { display: flex; } }
+
+  /* Transparent state pill */
+  .is-transparent:not(.scrolled) .nav {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.25);
+    backdrop-filter: blur(5px);
   }
 
+  /* ── Nav links ── */
   .nav-link {
-    padding: 0.4rem 0.85rem;
-    border-radius: 8px;
-    font-size: 0.9rem;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
     font-weight: 500;
     color: var(--stone-600);
-    transition: all 0.15s;
+    transition: background 0.15s ease, color 0.15s ease;
+    text-decoration: none;
   }
 
-  .nav-link:hover, .nav-link.active {
-    background: var(--green-50);
-    color: var(--green-700);
+  .nav-link:hover { color: var(--stone-800); background: rgba(0,0,0,0.04); }
+
+  .nav-link.active {
+    background: white;
+    color: var(--stone-900);
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
   }
 
+  /* Transparent state links */
+  .is-transparent:not(.scrolled) .nav-link {
+    color: rgba(255,255,255,1);
+    text-shadow: 0 1px 2px #0005;
+  }
+  .is-transparent:not(.scrolled) .nav-link:hover { background: rgba(255,255,255,0.12); }
+  .is-transparent:not(.scrolled) .nav-link.active {
+    background: rgba(255,255,255,0.92);
+    color: var(--stone-900);
+    text-shadow: none;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.15);
+  }
+
+  /* ── Phone button ── */
   .header-phone {
     display: none;
     align-items: center;
     gap: 0.4rem;
-    margin-right: auto;
-    font-size: 0.85rem;
+    margin-right: auto;   /* pushes to left end in RTL */
+    font-size: 0.82rem;
     font-weight: 600;
     color: var(--green-700);
     background: var(--green-50);
-    padding: 0.4rem 0.85rem;
-    border-radius: 8px;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
     border: 1px solid var(--green-200);
-    transition: all 0.15s;
+    transition: all 0.2s;
     direction: ltr;
+    text-decoration: none;
   }
 
-  .header-phone:hover {
-    background: var(--green-100);
+  .header-phone:hover { background: var(--green-100); }
+
+  @media (min-width: 768px) { .header-phone { display: flex; } }
+
+  .is-transparent:not(.scrolled) .header-phone {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border-color: rgba(255,255,255,0.3);
+    backdrop-filter: blur(5px);
   }
 
-  @media (min-width: 768px) {
-    .header-phone { display: flex; }
-  }
+  .is-transparent:not(.scrolled) .header-phone:hover { background: rgba(255,255,255,0.25); }
 
+  /* ── Hamburger ── */
   .menu-toggle {
     display: flex;
     flex-direction: column;
@@ -146,6 +235,7 @@ const currentPath = Astro.url.pathname;
     background: none;
     border: none;
     margin-right: auto;
+    cursor: pointer;
   }
 
   .menu-toggle span {
@@ -154,13 +244,14 @@ const currentPath = Astro.url.pathname;
     height: 2px;
     background: var(--stone-700);
     border-radius: 2px;
-    transition: 0.2s;
+    transition: background 0.35s ease;
   }
 
-  @media (min-width: 768px) {
-    .menu-toggle { display: none; }
-  }
+  .is-transparent:not(.scrolled) .menu-toggle span { background: white; }
 
+  @media (min-width: 768px) { .menu-toggle { display: none; } }
+
+  /* ── Mobile dropdown ── */
   .mobile-nav {
     display: none;
     flex-direction: column;
@@ -171,11 +262,13 @@ const currentPath = Astro.url.pathname;
 
   .mobile-nav.open { display: flex; }
 
-  .mobile-nav-link, .mobile-nav-phone {
+  .mobile-nav-link,
+  .mobile-nav-phone {
     padding: 0.75rem 0.5rem;
     font-size: 0.95rem;
     color: var(--stone-700);
     border-bottom: 1px solid var(--stone-100);
+    text-decoration: none;
   }
 
   .mobile-nav-phone {
