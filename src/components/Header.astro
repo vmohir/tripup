@@ -18,8 +18,14 @@ const currentPath = Astro.url.pathname;
     <a href="/" class="logo">
       <span class="logo-icon">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M3 8.5h13.5l4 3.5-4 3.5H3V8.5z"/>
-          <rect x="8.5" y="15.5" width="2.8" height="6.5" rx="1"/>
+          <!-- Sign board: taller, 10 units high, ~12° clockwise -->
+          <g transform="rotate(12, 9.5, 12.5)">
+            <path d="M1.5 2.5h12.5l4.5 5-4.5 5H1.5V2.5z"/>
+          </g>
+          <!-- Ball connector -->
+          <circle cx="9.5" cy="13" r="1.3"/>
+          <!-- Vertical post -->
+          <rect x="8.25" y="14.1" width="2.5" height="9" rx="0.9"/>
         </svg>
       </span>
       <span class="logo-text">تریپ‌آپ</span>
