@@ -1,14 +1,16 @@
 ---
+import { fetchCached } from '../data/api';
+
 interface Props {
   transparent?: boolean;
 }
 const { transparent = false } = Astro.props;
 
-const navLinks = [
-  { href: '/', label: 'صفحه اصلی' },
-  { href: '/tracking', label: 'پیگیری و کنسلی سفر' },
-];
 const currentPath = Astro.url.pathname;
+
+const siteData = await fetchCached<any>('https://api.winoper.com/api/sale-website/public/tripup');
+const futureTours: any[] = siteData?.saleWebsite?.futureTours ?? [];
+const categories = [...new Set(futureTours.map((t: any) => t.style as string))].filter(Boolean);
 ---
 
 <header class:list={['header', { 'is-transparent': transparent }]} id="siteHeader">
@@ -22,11 +24,11 @@ const currentPath = Astro.url.pathname;
 
     <!-- Nav pill (absolutely centered) -->
     <nav class="nav" id="desktopNav">
-      {navLinks.map(link => (
-        <a href={link.href} class={`nav-link ${currentPath === link.href ? 'active' : ''}`}>
-          {link.label}
-        </a>
+      <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>صفحه اصلی</a>
+      {categories.map(cat => (
+        <a href={`/?category=${encodeURIComponent(cat)}#tours`} class="nav-link">{cat}</a>
       ))}
+      <a href="/tracking" class={`nav-link ${currentPath === '/tracking' ? 'active' : ''}`}>پیگیری سفر</a>
     </nav>
 
     <!-- Phone button (left in RTL) -->
@@ -45,9 +47,11 @@ const currentPath = Astro.url.pathname;
 
   <!-- Mobile dropdown -->
   <div class="mobile-nav" id="mobileNav">
-    {navLinks.map(link => (
-      <a href={link.href} class="mobile-nav-link">{link.label}</a>
+    <a href="/" class="mobile-nav-link">صفحه اصلی</a>
+    {categories.map(cat => (
+      <a href={`/?category=${encodeURIComponent(cat)}#tours`} class="mobile-nav-link">{cat}</a>
     ))}
+    <a href="/tracking" class="mobile-nav-link">پیگیری سفر</a>
     <a href="tel:09335544559" class="mobile-nav-phone">۰۹۳۳۵۵۴۴۵۵۹</a>
   </div>
 </header>

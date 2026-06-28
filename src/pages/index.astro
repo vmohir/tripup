@@ -123,16 +123,24 @@ const styles = [...new Set(tours.map(t => t.style))];
   const filterBtns = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
   const tourItems  = document.querySelectorAll<HTMLElement>('.tour-item');
 
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const style = btn.dataset.style;
-      tourItems.forEach(item => {
-        item.style.display = (!style || item.dataset.style === style) ? '' : 'none';
-      });
+  function applyFilter(style: string) {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    const target = style
+      ? [...filterBtns].find(b => b.dataset.style === style)
+      : filterBtns[0];
+    target?.classList.add('active');
+    tourItems.forEach(item => {
+      item.style.display = (!style || item.dataset.style === style) ? '' : 'none';
     });
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.style ?? ''));
   });
+
+  // Pre-filter from nav category link (?category=...)
+  const param = new URLSearchParams(location.search).get('category') ?? '';
+  if (param) applyFilter(param);
 </script>
 
 <style>
