@@ -13,9 +13,7 @@ import Footer from '../components/Footer.astro';
       <div class="hs-overlay"></div>
     </div>
     <div class="hs-wrap">
-      <div class="hs-top">
-        <span class="hs-badge">کشف طبیعت ایران</span>
-      </div>
+
       <div class="hs-middle" id="hsTitles"></div>
       <div class="hs-foot">
         <div class="hs-info">
@@ -198,7 +196,7 @@ import Footer from '../components/Footer.astro';
       panel.innerHTML = `
         <p class="hs-info-name">${t.title}</p>
         <p class="hs-info-date">${dateRange(t)}</p>
-        <p class="hs-info-desc">${t.cityName}</p>
+        <p class="hs-info-desc">حرکت از ${t.cityName}</p>
         <a href="/tour/${t.id}" class="hs-book-btn">
           رزرو
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -219,7 +217,7 @@ import Footer from '../components/Footer.astro';
         <div class="hs-card-ov">
           <p class="hs-card-name">${t.title}</p>
           <p class="hs-card-date">${dateRange(t)}</p>
-          <p class="hs-card-desc">${t.cityName}</p>
+          <p class="hs-card-desc">حرکت از ${t.cityName}</p>
         </div>`;
       card.addEventListener('click', () => goTo(i));
       cardsEl.appendChild(card);
@@ -274,9 +272,8 @@ import Footer from '../components/Footer.astro';
           </div>
           <div class="card-footer">
             <div class="card-price">
-              <span class="price-label">از</span>
               <span class="price-value">${formatPrice(t.price)}</span>
-              <span class="price-label">نفر</span>
+              <span class="price-label">تومان</span>
             </div>
             <span class="card-cta">مشاهده تور</span>
           </div>
@@ -318,7 +315,14 @@ import Footer from '../components/Footer.astro';
     try {
       const data = await getSiteData();
       const tours: any[] = data?.saleWebsite?.futureTours ?? [];
-      buildHero(tours.slice(0, 5));
+      const featured: any[] = (data?.saleWebsite?.featuredTours ?? []).map((f: any) => ({
+        ...f,
+        photo: f.photos?.[0] ?? '',
+        start: f.startTime,
+        end: f.endTime,
+        cityName: f.startCity,
+      }));
+      buildHero(featured.length ? featured : tours.slice(0, 5));
       buildGrid(tours);
       const param = new URLSearchParams(location.search).get('category') ?? '';
       if (param) applyFilter(param);
@@ -520,7 +524,7 @@ import Footer from '../components/Footer.astro';
 
   .hs-card.active .hs-card-ov { opacity: 1; }
 
-  .hs-card-name { font-size: 0.82rem; font-weight: 700; margin-bottom: 2px; line-height: 1.3; }
+  .hs-card-name { font-size: 0.82rem; font-weight: 700; margin-bottom: 2px; line-height: 1.3; color: #fff; }
   .hs-card-date { font-size: 0.72rem; color: rgba(255,255,255,0.72); margin-bottom: 4px; }
   .hs-card-desc { font-size: 0.68rem; color: rgba(255,255,255,0.6); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
