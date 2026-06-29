@@ -1,6 +1,4 @@
 ---
-import { fetchCached } from '../data/api';
-
 interface Props {
   transparent?: boolean;
 }
@@ -8,9 +6,10 @@ const { transparent = false } = Astro.props;
 
 const currentPath = Astro.url.pathname;
 
-const siteData = await fetchCached<any>('https://api.winoper.com/api/sale-website/public/tripup');
-const futureTours: any[] = siteData?.saleWebsite?.futureTours ?? [];
-const categories = [...new Set(futureTours.map((t: any) => t.style as string))].filter(Boolean);
+const categories = [
+  { label: 'تورهای یک روزه', value: 'one-day' },
+  { label: 'تورهای چند روزه', value: 'multi-day' },
+];
 ---
 
 <header class:list={['header', { 'is-transparent': transparent }]} id="siteHeader">
@@ -26,7 +25,7 @@ const categories = [...new Set(futureTours.map((t: any) => t.style as string))].
     <nav class="nav" id="desktopNav">
       <a href="/" class={`nav-link ${currentPath === '/' ? 'active' : ''}`}>صفحه اصلی</a>
       {categories.map(cat => (
-        <a href={`/?category=${encodeURIComponent(cat)}#tours`} class="nav-link">{cat}</a>
+        <a href={`/?category=${cat.value}#tours`} class="nav-link">{cat.label}</a>
       ))}
       <a href="/tracking" class={`nav-link ${currentPath === '/tracking' ? 'active' : ''}`}>پیگیری سفر</a>
     </nav>
@@ -49,7 +48,7 @@ const categories = [...new Set(futureTours.map((t: any) => t.style as string))].
   <div class="mobile-nav" id="mobileNav">
     <a href="/" class="mobile-nav-link">صفحه اصلی</a>
     {categories.map(cat => (
-      <a href={`/?category=${encodeURIComponent(cat)}#tours`} class="mobile-nav-link">{cat}</a>
+      <a href={`/?category=${cat.value}#tours`} class="mobile-nav-link">{cat.label}</a>
     ))}
     <a href="/tracking" class="mobile-nav-link">پیگیری سفر</a>
     <a href="tel:09335544559" class="mobile-nav-phone">۰۹۳۳۵۵۴۴۵۵۹</a>

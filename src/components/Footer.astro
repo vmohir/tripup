@@ -1,38 +1,33 @@
 ---
-import { fetchCached } from '../data/api';
-
 const categories = [
   'طبیعت‌گردی', 'کوهنوردی', 'رودتریپ', 'اکوتوریسم',
   'تور گیلان', 'تور مازندران', 'تور اردبیل', 'تور آذربایجان',
   'تور اصفهان', 'تور کرمانشاه', 'ورزش‌های آبی', 'سافاری',
 ];
 
-const siteData = await fetchCached<any>('https://api.winoper.com/api/sale-website/public/tripup');
-const meta = siteData?.saleWebsite?.metaData;
-
 const stats = [
   {
-    value: meta?.toursHeldCount?.toLocaleString('fa-IR') ?? '—',
+    id: 'statTours',
     label: 'تور برگزار شده',
     icon: `<path d="M3 18h18" stroke-linecap="round"/>
            <path d="M12 3L5 18h14L12 3z" stroke-linejoin="round"/>
            <path d="M9.5 10.5l2.5-5 2.5 5" stroke-linecap="round" stroke-linejoin="round"/>`,
   },
   {
-    value: meta?.toursHeldDayCount != null ? meta.toursHeldDayCount.toLocaleString('fa-IR') + '+' : '—',
+    id: 'statDays',
     label: 'روز تجربه',
     icon: `<circle cx="12" cy="12" r="10"/>
            <polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88" fill="currentColor" stroke="none"/>`,
   },
   {
-    value: meta?.onlineSaleCount != null ? meta.onlineSaleCount.toLocaleString('fa-IR') + '+' : '—',
+    id: 'statOnline',
     label: 'خرید آنلاین',
     icon: `<rect x="2" y="5" width="20" height="14" rx="2"/>
            <line x1="2" y1="10" x2="22" y2="10" stroke-linecap="round"/>
            <line x1="6" y1="15" x2="10" y2="15" stroke-linecap="round"/>`,
   },
   {
-    value: meta?.passengersCount != null ? meta.passengersCount.toLocaleString('fa-IR') + '+' : '—',
+    id: 'statPassengers',
     label: 'مسافر',
     icon: `<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round"/>
            <circle cx="9" cy="7" r="4"/>
@@ -54,7 +49,7 @@ const stats = [
                  stroke-linecap="round" stroke-linejoin="round"
                  set:html={stat.icon} />
           </div>
-          <span class="stat-value">{stat.value}</span>
+          <span class="stat-value" id={stat.id}>—</span>
           <span class="stat-label">{stat.label}</span>
         </div>
       ))}
@@ -139,6 +134,22 @@ const stats = [
     </div>
   </div>
 </footer>
+
+<script>
+  import { getSiteData } from '../scripts/siteApi';
+  getSiteData().then(data => {
+      const meta = data?.saleWebsite?.metaData;
+      if (!meta) return;
+      const set = (id: string, val: number | null, suffix = '') => {
+        const el = document.getElementById(id);
+        if (el && val != null) el.textContent = val.toLocaleString('fa-IR') + suffix;
+      };
+      set('statTours',      meta.toursHeldCount);
+      set('statDays',       meta.toursHeldDayCount, '+');
+      set('statOnline',     meta.onlineSaleCount,   '+');
+      set('statPassengers', meta.passengersCount,    '+');
+    }).catch(() => {});
+</script>
 
 <style>
   .footer {

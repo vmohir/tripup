@@ -1,0 +1,641 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<Layout title="تریپ‌آپ | تور">
+  <Header />
+
+  <div id="pageLoading" class="page-loading">در حال بارگذاری اطلاعات تور...</div>
+
+  <div id="tourContent" style="display:none">
+    <!-- Hero -->
+    <section class="tour-hero">
+      <div class="hero-img">
+        <img id="heroImg" src="" alt="" />
+        <div class="hero-overlay"></div>
+      </div>
+      <div class="container hero-content">
+        <div class="breadcrumb">
+          <a href="/">خانه</a><span>/</span>
+          <a href="/#tours">تورها</a><span>/</span>
+          <span id="heroBreadcrumb"></span>
+        </div>
+        <div id="heroBadge" class="hero-badge" style="display:none"></div>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <div class="hero-meta" id="heroMeta"></div>
+      </div>
+    </section>
+
+    <!-- Body -->
+    <div class="tour-body container">
+      <div class="tour-main" id="tourMain"></div>
+
+      <aside class="tour-sidebar">
+        <div class="booking-card">
+          <div class="booking-header">
+            <div class="booking-price">
+              <span class="from">از</span>
+              <span class="price" id="bkPrice">—</span>
+              <span class="per">نفر</span>
+            </div>
+            <div class="booking-dates" id="bkDates"></div>
+          </div>
+
+          <div id="step1">
+            <div class="booking-form">
+              <h3 class="form-title">ثبت‌نام در تور</h3>
+              <div class="session-status" id="sessionStatus">
+                <div class="session-loading">در حال بارگذاری اطلاعات...</div>
+              </div>
+              <div class="form-group">
+                <label for="adults">تعداد بزرگسال <span class="req">*</span></label>
+                <div class="counter-input">
+                  <button type="button" class="counter-btn" id="decAdults">−</button>
+                  <input type="number" id="adults" value="1" min="1" max="10" readonly />
+                  <button type="button" class="counter-btn" id="incAdults">+</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="children">تعداد کودک (زیر ۱۲ سال)</label>
+                <div class="counter-input">
+                  <button type="button" class="counter-btn" id="decChildren">−</button>
+                  <input type="number" id="children" value="0" min="0" max="5" readonly />
+                  <button type="button" class="counter-btn" id="incChildren">+</button>
+                </div>
+              </div>
+              <div class="price-summary">
+                <div class="price-row">
+                  <span>قیمت پایه (۱ نفر)</span>
+                  <span id="basePrice">—</span>
+                </div>
+                <div class="price-total">
+                  <span>جمع کل</span>
+                  <span id="totalPrice">—</span>
+                </div>
+              </div>
+              <button class="submit-btn" id="nextBtn" disabled>ادامه — اطلاعات مسافران</button>
+              <p class="form-note">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2"/></svg>
+                پرداخت از طریق درگاه امن وین‌اوپر
+              </p>
+            </div>
+          </div>
+
+          <form id="step2" style="display:none" novalidate>
+            <div class="booking-form">
+              <button type="button" class="back-btn" id="backBtn">← بازگشت</button>
+              <h3 class="form-title">اطلاعات مسافران</h3>
+              <div id="passengersContainer"></div>
+              <div class="price-summary" style="margin-top:0.5rem">
+                <div class="price-total">
+                  <span>جمع کل</span>
+                  <span id="totalPrice2">—</span>
+                </div>
+              </div>
+              <button type="submit" class="submit-btn" id="submitBtn">پرداخت آنلاین</button>
+              <div id="submitError" class="submit-error" style="display:none"></div>
+              <p class="form-note">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="currentColor" stroke-width="2"/></svg>
+                پرداخت از طریق درگاه امن وین‌اوپر
+              </p>
+            </div>
+          </form>
+        </div>
+
+        <div class="contact-card">
+          <h4>نیاز به راهنمایی دارید؟</h4>
+          <p>کارشناسان ما آماده پاسخگویی هستند</p>
+          <a href="tel:09335544559" class="contact-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.06 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            تماس با ما
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="tourError" class="tour-error" style="display:none">
+    <p>تور یافت نشد یا در دسترس نیست</p>
+    <a href="/">بازگشت به صفحه اصلی</a>
+  </div>
+
+  <Footer />
+</Layout>
+
+<script>
+  const SELLER_ID = 305;
+  const tourId = parseInt(location.pathname.replace(/^\/tour\//, '').replace(/\/$/, ''), 10);
+
+  if (!tourId) location.href = '/';
+
+  const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+
+  function imgUrl(url: string, w: number): string {
+    if (IS_LOCAL || !url) return url || '';
+    return `/.netlify/images?url=${encodeURIComponent(url)}&w=${w}&q=80&fit=cover&fm=webp`;
+  }
+
+  function formatDate(iso: string): string {
+    try {
+      return new Intl.DateTimeFormat('fa-IR', { day: 'numeric', month: 'long' }).format(new Date(iso));
+    } catch { return iso; }
+  }
+
+  function fmtDateTime(d: string): string {
+    return new Date(d).toLocaleDateString('fa-IR', { month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatPrice(n: number): string {
+    return n.toLocaleString('fa-IR') + ' تومان';
+  }
+
+  function penaltyClass(p: number): string {
+    if (p <= 20) return 'low';
+    if (p <= 40) return 'mid';
+    if (p <= 60) return 'high';
+    return 'full';
+  }
+
+  // ── Booking state ─────────────────────────────────────────────
+  let sessionId: number | null = null;
+  let vehicleId: number | null = null;
+  let livePrice = 0;
+  let liveChildPrice: number | null = null;
+
+  function totalCost() {
+    const adults = parseInt((document.getElementById('adults') as HTMLInputElement).value || '1');
+    const children = parseInt((document.getElementById('children') as HTMLInputElement).value || '0');
+    const childCost = liveChildPrice != null ? liveChildPrice : Math.round(livePrice * 0.5);
+    return { adults, children, total: livePrice * adults + childCost * children };
+  }
+
+  function updateTotal() {
+    const { adults, total } = totalCost();
+    const bp = document.getElementById('basePrice');
+    const tp = document.getElementById('totalPrice');
+    const tp2 = document.getElementById('totalPrice2');
+    if (bp) bp.textContent = formatPrice(livePrice) + (adults > 1 ? ` × ${adults}` : '');
+    if (tp) tp.textContent = formatPrice(total);
+    if (tp2) tp2.textContent = formatPrice(total);
+  }
+
+  function makeCounter(decId: string, incId: string, inputId: string, min: number, max: number) {
+    document.getElementById(decId)?.addEventListener('click', () => {
+      const el = document.getElementById(inputId) as HTMLInputElement;
+      if (parseInt(el.value) > min) { el.value = String(parseInt(el.value) - 1); updateTotal(); }
+    });
+    document.getElementById(incId)?.addEventListener('click', () => {
+      const el = document.getElementById(inputId) as HTMLInputElement;
+      if (parseInt(el.value) < max) { el.value = String(parseInt(el.value) + 1); updateTotal(); }
+    });
+  }
+
+  makeCounter('decAdults', 'incAdults', 'adults', 1, 10);
+  makeCounter('decChildren', 'incChildren', 'children', 0, 5);
+
+  // ── Load tour data ────────────────────────────────────────────
+  async function loadTour() {
+    let data: any;
+    try {
+      data = await fetch(`https://api.winoper.com/api/Tour/${tourId}?sellerId=${SELLER_ID}`).then(r => r.json());
+    } catch {
+      showError();
+      return;
+    }
+
+    if (!data?.title) { showError(); return; }
+
+    const title = (data.title as string).trim();
+    document.title = `${title} | تریپ‌آپ`;
+
+    // Hero image
+    const heroImg = document.getElementById('heroImg') as HTMLImageElement;
+    heroImg.src = imgUrl((data.photos as string[])?.[0] ?? '', 1200);
+    heroImg.alt = title;
+
+    // Hero text
+    document.getElementById('heroBreadcrumb')!.textContent = title;
+    document.getElementById('heroTitle')!.textContent = title;
+    if (data.styleName) {
+      const badge = document.getElementById('heroBadge')!;
+      badge.textContent = data.styleName;
+      badge.style.display = 'inline-block';
+    }
+
+    // Active session for date display in hero
+    const sessions: any[] = data.sessions ?? [];
+    const active = sessions.find(s => s.status === 'ActiveRegistration' && !s.isFinished) ?? sessions[0];
+    const dateStart = active ? formatDate(active.startTime) : '';
+    const dateEnd   = active ? formatDate(active.endTime)   : '';
+
+    // Hero meta
+    let metaHtml = '';
+    if (data.startCityName) metaHtml += metaItem(iconPin(), data.startCityName);
+    if (dateStart) metaHtml += metaItem(iconCal(), dateStart + (dateEnd !== dateStart ? ` تا ${dateEnd}` : ''));
+    if (data.hardshipName) metaHtml += metaItem(iconBar(), data.hardshipName);
+    if (data.startAge || data.endAge) metaHtml += metaItem(iconUser(), `${data.startAge} تا ${data.endAge} سال`);
+    document.getElementById('heroMeta')!.innerHTML = metaHtml;
+
+    // Booking header
+    if (active) {
+      livePrice = active.price;
+      liveChildPrice = active.childPrice;
+      vehicleId = active.vehicles?.[0]?.id ?? null;
+      document.getElementById('bkPrice')!.textContent = formatPrice(livePrice);
+      document.getElementById('bkDates')!.innerHTML = iconCal(14) +
+        ` ${dateStart}${dateEnd !== dateStart ? ` تا ${dateEnd}` : ''}`;
+    }
+
+    // Main content
+    let mainHtml = '';
+
+    const infoItems: [string, string, string, string][] = [];
+    if (data.startPlaceText)       infoItems.push(['📍', 'حرکت از',         data.startPlaceText,              '']);
+    if (data.hardshipName)         infoItems.push(['📊', 'سطح دشواری',      data.hardshipName,                data.hardshipDescription ?? '']);
+    if (data.startAge || data.endAge) infoItems.push(['👤', 'رده سنی',      `${data.startAge} تا ${data.endAge} سال`, '']);
+    if ((data.accommodations ?? []).length) infoItems.push(['🏨', 'اسکان',  data.accommodations.join('، '),   '']);
+    if (data.localLeaderFullName)  infoItems.push(['🧭', 'راهنمای محلی',    data.localLeaderFullName,         '']);
+
+    if (infoItems.length) {
+      mainHtml += `<div class="info-grid">${infoItems.map(([icon, label, val, sub]) =>
+        `<div class="info-card">
+          <span class="info-icon">${icon}</span>
+          <div>
+            <div class="info-label">${label}</div>
+            <div class="info-value">${val}</div>
+            ${sub ? `<div class="info-sub">${sub}</div>` : ''}
+          </div>
+        </div>`
+      ).join('')}</div>`;
+    }
+
+    if (data.description)  mainHtml += block('درباره تور',    `<div class="rich-html">${data.description}</div>`);
+    if (data.dailyProgram) mainHtml += block('برنامه روزانه', `<div class="rich-html">${data.dailyProgram}</div>`);
+
+    if ((data.services ?? []).length) {
+      mainHtml += block('خدمات تور',
+        `<ul class="tag-list">${(data.services as string[]).map(s => `<li class="tag-item">✓ ${s}</li>`).join('')}</ul>`);
+    }
+    if ((data.checklists ?? []).length) {
+      mainHtml += block('لوازم ضروری',
+        `<ul class="tag-list">${(data.checklists as string[]).map(c => `<li class="tag-item">— ${c}</li>`).join('')}</ul>`);
+    }
+
+    const refundRules: any[] = data.refundRules ?? [];
+    if (refundRules.length) {
+      mainHtml += block('سیاست کنسلی',
+        `<div class="cancel-info">${refundRules.map(r =>
+          `<div class="cancel-row">
+            <span>تا ${r.daysBefore} روز قبل از سفر</span>
+            <span class="cancel-penalty ${penaltyClass(r.penaltyPercent)}">${r.penaltyPercent}٪</span>
+          </div>`
+        ).join('')}</div>`, 'cancellation');
+    }
+
+    document.getElementById('tourMain')!.innerHTML = mainHtml;
+
+    // Show content
+    document.getElementById('pageLoading')!.style.display = 'none';
+    document.getElementById('tourContent')!.style.display = '';
+
+    // Load live session status
+    loadSession(data);
+  }
+
+  // ── Session status (booking card) ────────────────────────────
+  function loadSession(data: any) {
+    const statusEl = document.getElementById('sessionStatus')!;
+    const nextBtn  = document.getElementById('nextBtn') as HTMLButtonElement;
+
+    const active = (data.sessions || []).filter((s: any) => s.status === 'ActiveRegistration' && !s.isFinished);
+
+    if (!active.length) {
+      statusEl.innerHTML = '<div class="session-closed">ظرفیت این تور تکمیل شده است</div>';
+      return;
+    }
+
+    const session = active[0];
+    sessionId    = session.id;
+    livePrice    = session.price;
+    liveChildPrice = session.childPrice;
+    vehicleId    = session.vehicles?.[0]?.id ?? null;
+
+    statusEl.innerHTML = `
+      <div class="session-info">
+        <div class="session-row"><span class="session-label">حرکت</span><span class="session-val">${fmtDateTime(session.startTime)}</span></div>
+        <div class="session-row"><span class="session-label">بازگشت</span><span class="session-val">${fmtDateTime(session.endTime)}</span></div>
+        <div class="session-row">
+          <span class="session-label">ظرفیت باقی‌مانده</span>
+          <span class="session-val ${session.capacity <= 5 ? 'low-capacity' : ''}">${session.capacity} نفر</span>
+        </div>
+      </div>`;
+
+    nextBtn.disabled = false;
+    updateTotal();
+  }
+
+  // ── Step navigation ───────────────────────────────────────────
+  document.getElementById('nextBtn')?.addEventListener('click', () => {
+    document.getElementById('step1')!.style.display = 'none';
+    document.getElementById('step2')!.style.display = '';
+    buildPassengerForms();
+    updateTotal();
+    document.getElementById('step2')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  document.getElementById('backBtn')?.addEventListener('click', () => {
+    document.getElementById('step2')!.style.display = 'none';
+    document.getElementById('step1')!.style.display = '';
+  });
+
+  // ── Passenger forms ───────────────────────────────────────────
+  function passengerHTML(index: number, label: string, ageGroup: string): string {
+    return `
+      <div class="passenger-block" data-index="${index}" data-age-group="${ageGroup}">
+        <div class="passenger-title">${label}</div>
+        <div class="gender-row">
+          <button type="button" class="gender-btn" data-val="Male">آقا</button>
+          <button type="button" class="gender-btn" data-val="Female">خانم</button>
+          <input type="hidden" class="field-gender" />
+          <span class="field-error gender-error"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>نام <span class="req">*</span></label>
+            <input type="text" class="field-firstName" placeholder="نام" />
+            <span class="field-error"></span>
+          </div>
+          <div class="form-group">
+            <label>نام خانوادگی <span class="req">*</span></label>
+            <input type="text" class="field-lastName" placeholder="نام خانوادگی" />
+            <span class="field-error"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>کد ملی <span class="req">*</span></label>
+            <input type="text" class="field-nationalId" placeholder="۱۰ رقم" maxlength="10" dir="ltr" />
+            <span class="field-error"></span>
+          </div>
+          <div class="form-group">
+            <label>موبایل <span class="req">*</span></label>
+            <input type="tel" class="field-mobile" placeholder="09xxxxxxxxx" dir="ltr" />
+            <span class="field-error"></span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function buildPassengerForms() {
+    const adults   = parseInt((document.getElementById('adults')   as HTMLInputElement).value || '1');
+    const children = parseInt((document.getElementById('children') as HTMLInputElement).value || '0');
+    const container = document.getElementById('passengersContainer')!;
+    let html = '';
+    for (let i = 0; i < adults;   i++) html += passengerHTML(i,          `مسافر بزرگسال شماره ${i + 1}`, 'Adult');
+    for (let i = 0; i < children; i++) html += passengerHTML(adults + i, `مسافر کودک شماره ${i + 1}`,    'Child');
+    container.innerHTML = html;
+
+    container.querySelectorAll('.passenger-block').forEach(block => {
+      block.querySelectorAll('.gender-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          block.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          (block.querySelector('.field-gender') as HTMLInputElement).value = (btn as HTMLElement).dataset.val!;
+          (block.querySelector('.gender-error') as HTMLElement).textContent = '';
+        });
+      });
+    });
+  }
+
+  // ── Submit ────────────────────────────────────────────────────
+  document.getElementById('step2')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!sessionId) return;
+
+    const blocks = document.querySelectorAll('.passenger-block');
+    let valid = true;
+    const passengers: any[] = [];
+
+    blocks.forEach((block, idx) => {
+      const get  = (cls: string) => block.querySelector(cls) as HTMLInputElement;
+      const err  = (cls: string, msg: string) => { (get(cls).nextElementSibling as HTMLElement).textContent = msg; valid = false; };
+      const clr  = (cls: string) => { const el = get(cls)?.nextElementSibling as HTMLElement; if (el) el.textContent = ''; };
+
+      const firstName  = get('.field-firstName').value.trim();
+      const lastName   = get('.field-lastName').value.trim();
+      const nationalId = get('.field-nationalId').value.trim();
+      const mobile     = get('.field-mobile').value.trim();
+      const gender     = get('.field-gender').value;
+      const ageGroup   = (block as HTMLElement).dataset.ageGroup!;
+
+      if (!firstName)                        { err('.field-firstName', 'الزامی'); }           else clr('.field-firstName');
+      if (!lastName)                         { err('.field-lastName',  'الزامی'); }           else clr('.field-lastName');
+      if (!nationalId.match(/^\d{10}$/))     { err('.field-nationalId', 'کد ملی ۱۰ رقم است'); } else clr('.field-nationalId');
+      if (!mobile.match(/^09\d{9}$/))        { err('.field-mobile',    'شماره معتبر نیست'); }  else clr('.field-mobile');
+      if (!gender) { (block.querySelector('.gender-error') as HTMLElement).textContent = 'جنسیت را انتخاب کنید'; valid = false; }
+
+      passengers.push({ index: idx, firstName, lastName, nationalId, mobile, gender, vehicleId, seat: null, ageGroup, extraItems: [], extraQuestionAnswer: null });
+    });
+
+    if (!valid) return;
+
+    const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement;
+    const errEl     = document.getElementById('submitError')!;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'در حال ثبت...';
+    errEl.style.display = 'none';
+
+    try {
+      const res = await fetch(`https://api.winoper.com/api/tour/${tourId}/reservation/session/${sessionId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passengers, sellerId: SELLER_ID, paymentMethod: 'Online', discountCode: null, email: null, phone: null, uuid: crypto.randomUUID() }),
+      });
+
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        throw new Error((d.errors || []).join('، ') || `خطا: ${res.status}`);
+      }
+
+      const { billId } = await res.json();
+      window.location.href = `https://api.winoper.com/api/tour/bill/${billId}/payment`;
+    } catch (err: any) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'پرداخت آنلاین';
+      errEl.textContent = err.message || 'خطایی رخ داد. لطفاً دوباره امتحان کنید.';
+      errEl.style.display = 'block';
+    }
+  });
+
+  // ── Helpers ───────────────────────────────────────────────────
+  function showError() {
+    document.getElementById('pageLoading')!.style.display = 'none';
+    document.getElementById('tourError')!.style.display = 'flex';
+  }
+
+  function metaItem(icon: string, text: string): string {
+    return `<div class="hero-meta-item">${icon}${text}</div>`;
+  }
+
+  function block(title: string, body: string, extraClass = ''): string {
+    return `<div class="section-block ${extraClass}"><h2 class="block-title">${title}</h2>${body}</div>`;
+  }
+
+  function iconPin(): string {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+
+  function iconCal(size = 16): string {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="6" stroke="currentColor" stroke-width="2"/><line x1="8" y1="2" x2="8" y2="6" stroke="currentColor" stroke-width="2"/><line x1="3" y1="10" x2="21" y2="10" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+
+  function iconBar(): string {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  }
+
+  function iconUser(): string {
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="7" r="4" stroke="currentColor" stroke-width="2"/></svg>`;
+  }
+
+  // ── Start ─────────────────────────────────────────────────────
+  loadTour();
+</script>
+
+<style is:global>
+  .back-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--stone-500); font-size: 0.82rem; cursor: pointer; padding: 0; margin-bottom: 0.5rem; font-family: inherit; }
+  .back-btn:hover { color: var(--stone-800); }
+  .passenger-block { border: 1px solid var(--stone-200); border-radius: 12px; padding: 1rem; margin-bottom: 0.85rem; background: var(--stone-50); }
+  .passenger-title { font-size: 0.85rem; font-weight: 700; color: var(--green-700); margin-bottom: 0.85rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--stone-200); }
+  .gender-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  .gender-btn { padding: 5px 18px; border: 1.5px solid var(--stone-300); border-radius: 20px; background: white; font-size: 0.85rem; font-family: inherit; cursor: pointer; transition: all 0.15s; color: var(--stone-600); }
+  .gender-btn:hover { border-color: var(--green-400); color: var(--green-700); }
+  .gender-btn.selected { background: var(--green-600); border-color: var(--green-600); color: white; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+  @media (max-width: 420px) { .form-row { grid-template-columns: 1fr; } }
+  .passenger-block .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+  .passenger-block .form-group label { font-size: 0.78rem; font-weight: 600; color: var(--stone-600); }
+  .passenger-block .form-group input { padding: 0.55rem 0.75rem; border: 1.5px solid var(--stone-200); border-radius: 9px; font-size: 0.85rem; color: var(--stone-800); background: white; font-family: inherit; outline: none; transition: border-color 0.15s; width: 100%; box-sizing: border-box; }
+  .passenger-block .form-group input:focus { border-color: var(--green-400); }
+  .passenger-block .field-error, .passenger-block .gender-error { font-size: 0.72rem; color: #dc2626; min-height: 0.9rem; }
+  .submit-error { background: #fee2e2; border: 1px solid #fecaca; border-radius: 10px; padding: 0.6rem 0.85rem; font-size: 0.82rem; color: #dc2626; margin-top: -0.5rem; }
+</style>
+
+<style is:global>
+  .page-loading {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    color: var(--stone-400);
+  }
+
+  .tour-error {
+    min-height: 60vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 1rem;
+    color: var(--stone-500);
+  }
+
+  .tour-error a {
+    color: var(--green-600);
+    font-weight: 600;
+  }
+
+  .tour-hero { position: relative; height: 55vh; min-height: 380px; display: flex; align-items: flex-end; overflow: hidden; }
+  .hero-img { position: absolute; inset: 0; }
+  .hero-img img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%); }
+  .hero-content { position: relative; z-index: 1; color: white; padding-bottom: 2.5rem; }
+  .breadcrumb { display: flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; color: rgba(255,255,255,0.65); margin-bottom: 1rem; }
+  .breadcrumb a { color: rgba(255,255,255,0.75); }
+  .breadcrumb a:hover { color: white; }
+  .breadcrumb span { color: rgba(255,255,255,0.5); }
+  .hero-badge { display: inline-block; background: var(--green-500); color: white; font-size: 0.75rem; font-weight: 600; padding: 3px 12px; border-radius: 20px; margin-bottom: 0.75rem; }
+  .hero-title { font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 0.5rem; line-height: 1.3; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+  .hero-meta-item { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+
+  .tour-body { display: grid; grid-template-columns: 1fr; gap: 2.5rem; padding-top: 2.5rem; padding-bottom: 4rem; align-items: start; }
+  @media (min-width: 1024px) { .tour-body { grid-template-columns: 1fr 380px; } }
+
+  .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
+  @media (min-width: 640px) { .info-grid { grid-template-columns: repeat(3, 1fr); } }
+  .info-card { display: flex; align-items: center; gap: 0.75rem; background: white; border: 1px solid var(--stone-200); border-radius: 12px; padding: 0.85rem 1rem; }
+  .info-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .info-label { font-size: 0.72rem; color: var(--stone-400); margin-bottom: 2px; }
+  .info-value { font-size: 0.85rem; font-weight: 600; color: var(--stone-800); }
+  .info-sub { font-size: 0.72rem; color: var(--stone-400); margin-top: 2px; }
+
+  .rich-html { font-size: 0.9rem; line-height: 1.85; color: var(--stone-700); }
+  .rich-html p { margin-bottom: 0.5rem; }
+  .rich-html p:last-child { margin-bottom: 0; }
+
+  .tag-list { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .tag-item { background: var(--stone-100); border: 1px solid var(--stone-200); border-radius: 8px; padding: 4px 12px; font-size: 0.83rem; color: var(--stone-700); }
+
+  .section-block { background: white; border: 1px solid var(--stone-200); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem; }
+  .block-title { font-size: 1.1rem; font-weight: 700; color: var(--stone-800); margin-bottom: 1.1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--stone-100); }
+
+  .cancel-info { display: flex; flex-direction: column; gap: 0.5rem; }
+  .cancel-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.85rem; background: var(--stone-50); border-radius: 8px; font-size: 0.85rem; }
+  .cancel-penalty { font-weight: 700; padding: 2px 12px; border-radius: 20px; font-size: 0.8rem; }
+  .cancel-penalty.low  { background: #dcfce7; color: var(--green-700); }
+  .cancel-penalty.mid  { background: #fef9c3; color: #854d0e; }
+  .cancel-penalty.high { background: #ffedd5; color: #9a3412; }
+  .cancel-penalty.full { background: #fee2e2; color: #991b1b; }
+
+  .tour-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+  @media (min-width: 1024px) { .tour-sidebar { position: sticky; top: 80px; } }
+
+  .booking-card { background: white; border: 1px solid var(--stone-200); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+  .booking-header { background: linear-gradient(135deg, var(--green-700), var(--green-600)); padding: 1.25rem 1.5rem; color: white; }
+  .booking-price { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.4rem; }
+  .from { font-size: 0.8rem; opacity: 0.8; }
+  .price { font-size: 1.4rem; font-weight: 800; }
+  .per { font-size: 0.8rem; opacity: 0.8; }
+  .booking-dates { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; opacity: 0.85; }
+
+  .booking-form { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+  .form-title { font-size: 1rem; font-weight: 700; color: var(--stone-800); margin-bottom: 0.25rem; }
+  .session-loading { font-size: 0.82rem; color: var(--stone-400); text-align: center; padding: 0.5rem; }
+  .session-error { font-size: 0.82rem; color: #dc2626; text-align: center; padding: 0.5rem; }
+  .session-closed { font-size: 0.88rem; color: #dc2626; font-weight: 600; text-align: center; padding: 0.75rem; background: #fee2e2; border-radius: 10px; }
+  .session-info { background: var(--green-50); border: 1px solid var(--green-100); border-radius: 10px; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .session-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
+  .session-label { color: var(--stone-500); }
+  .session-val { font-weight: 600; color: var(--stone-800); }
+  .session-val.low-capacity { color: #dc2626; }
+
+  .form-group { display: flex; flex-direction: column; gap: 0.35rem; }
+  .form-group label { font-size: 0.82rem; font-weight: 600; color: var(--stone-600); }
+  .req { color: #ef4444; }
+  .form-group input { padding: 0.6rem 0.85rem; border: 1.5px solid var(--stone-200); border-radius: 10px; font-size: 0.88rem; color: var(--stone-800); background: var(--stone-50); transition: border-color 0.15s; outline: none; }
+  .form-group input:focus { border-color: var(--green-400); background: white; }
+
+  .counter-input { display: flex; align-items: center; border: 1.5px solid var(--stone-200); border-radius: 10px; overflow: hidden; background: var(--stone-50); }
+  .counter-btn { width: 40px; height: 40px; border: none; background: none; font-size: 1.2rem; color: var(--stone-600); font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .counter-btn:hover { background: var(--stone-100); color: var(--green-700); }
+  .counter-input input { flex: 1; text-align: center; border: none; background: transparent; font-size: 0.95rem; font-weight: 700; padding: 0; }
+
+  .price-summary { background: var(--stone-50); border: 1px solid var(--stone-100); border-radius: 10px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  .price-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--stone-600); }
+  .price-total { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 700; color: var(--green-700); padding-top: 0.5rem; border-top: 1px dashed var(--stone-200); }
+
+  .submit-btn { width: 100%; padding: 0.85rem; background: linear-gradient(135deg, var(--green-600), var(--green-500)); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 16px rgba(217, 119, 6, 0.3); }
+  .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217, 119, 6, 0.4); }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .form-note { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; color: var(--stone-400); text-align: center; }
+
+  .contact-card { background: var(--green-50); border: 1px solid var(--green-100); border-radius: 16px; padding: 1.25rem; text-align: center; }
+  .contact-card h4 { font-size: 0.95rem; font-weight: 700; color: var(--stone-800); margin-bottom: 0.3rem; }
+  .contact-card p { font-size: 0.82rem; color: var(--stone-500); margin-bottom: 0.85rem; }
+  .contact-btn { display: inline-flex; align-items: center; gap: 0.5rem; background: var(--green-600); color: white; padding: 0.6rem 1.5rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; transition: background 0.15s; }
+  .contact-btn:hover { background: var(--green-700); }
+</style>
