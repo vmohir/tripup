@@ -41,12 +41,6 @@ import Footer from '../components/Footer.astro';
         <p class="section-subtitle">تورهای آماده برای ثبت‌نام را ببینید</p>
       </div>
 
-      <div class="filter-bar" id="filterBar">
-        <button class="filter-btn active" data-style="">همه تورها</button>
-        <button class="filter-btn" data-style="one-day">تورهای یک روزه</button>
-        <button class="filter-btn" data-style="multi-day">تورهای چند روزه</button>
-      </div>
-
       <div class="tours-grid" id="toursGrid">
         <p class="loading-msg">در حال بارگذاری تورها...</p>
       </div>
@@ -295,19 +289,10 @@ import Footer from '../components/Footer.astro';
   // ── Filter ────────────────────────────────────────────────────
 
   function applyFilter(style: string) {
-    document.querySelectorAll<HTMLButtonElement>('.filter-btn').forEach(b => b.classList.remove('active'));
-    const target = style
-      ? [...document.querySelectorAll<HTMLButtonElement>('.filter-btn')].find(b => b.dataset.style === style)
-      : document.querySelector<HTMLButtonElement>('.filter-btn');
-    target?.classList.add('active');
     document.querySelectorAll<HTMLElement>('.tour-item').forEach(item => {
       item.style.display = (!style || item.dataset.style === style) ? '' : 'none';
     });
   }
-
-  document.querySelectorAll<HTMLButtonElement>('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => applyFilter(btn.dataset.style ?? ''));
-  });
 
   // ── Init ──────────────────────────────────────────────────────
 
@@ -596,34 +581,6 @@ import Footer from '../components/Footer.astro';
   }
 
   .section-subtitle { font-size: 0.95rem; color: var(--stone-500); }
-
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 2rem;
-    justify-content: center;
-  }
-
-  .filter-btn {
-    padding: 0.45rem 1.1rem;
-    border-radius: 20px;
-    border: 1px solid var(--stone-200);
-    background: white;
-    font-size: 0.85rem;
-    font-weight: 500;
-    color: var(--stone-600);
-    transition: all 0.15s;
-    cursor: pointer;
-  }
-
-  .filter-btn:hover { border-color: var(--green-300); color: var(--green-700); }
-
-  .filter-btn.active {
-    background: var(--green-600);
-    border-color: var(--green-600);
-    color: white;
-  }
 
   .tours-grid {
     display: grid;
