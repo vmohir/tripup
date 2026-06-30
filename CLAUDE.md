@@ -1,10 +1,10 @@
 # TripUp — CLAUDE.md
 
-Persian RTL tour website built with Astro 4 (static), replicating tripup.winoper.com.
+Persian RTL tour website built with Astro 7 (static), replicating tripup.winoper.com.
 
 ## Stack
 
-- **Astro 4** with `output: 'static'` — no server, no adapter
+- **Astro 7** with `output: 'static'` — no server, no adapter
 - **Netlify** for hosting (temporary); site is host-agnostic static HTML/JS/CSS
 - **Vazirmatn** font, RTL layout throughout
 - Node 22.11 constraint
