@@ -261,23 +261,30 @@ import { Shield, Phone } from '@lucide/astro';
   makeCounter('decAdults', 'incAdults', 'adults', 1, 10);
   makeCounter('decChildren', 'incChildren', 'children', 0, 5);
 
-  // ── Load tour data ────────────────────────────────────────────
-  async function loadTour() {
-    const tourId = currentTourId();
-    if (!tourId) { location.href = '/'; return; }
+  // ── Tour detail cache (stale-while-revalidate) ───────────────
+  const TOUR_CACHE_PREFIX = 'tripup_tour_v1_';
+  const TOUR_CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours — we always revalidate anyway
 
-    const prePopulated = document.getElementById('pageLoading')?.style.display === 'none';
-
-    let data: any;
+  function getTourCache(id: number): any | null {
     try {
-      data = await fetch(`https://api.winoper.com/api/Tour/${tourId}?sellerId=${SELLER_ID}`).then(r => r.json());
-    } catch {
-      showError();
-      return;
-    }
+      const raw = localStorage.getItem(TOUR_CACHE_PREFIX + id);
+      if (!raw) return null;
+      const { data, ts } = JSON.parse(raw);
+      if (Date.now() - ts > TOUR_CACHE_TTL) return null;
+      return data;
+    } catch { return null; }
+  }
 
-    if (!data?.title) { showError(); return; }
+  function setTourCache(id: number, data: any) {
+    try {
+      localStorage.setItem(TOUR_CACHE_PREFIX + id, JSON.stringify({ data, ts: Date.now() }));
+    } catch {}
+  }
 
+  // ── Render tour content ───────────────────────────────────────
+  // liveSession=false: skip session block (leave it in "loading" state)
+  // liveSession=true:  also populate capacity/booking from live data
+  function renderTour(data: any, { liveSession }: { liveSession: boolean }) {
     const title = (data.title as string).trim();
     document.title = `${title} | تریپ‌آپ`;
 
@@ -309,7 +316,7 @@ import { Shield, Phone } from '@lucide/astro';
     if (data.startAge || data.endAge) metaHtml += metaItem(iconUser(), `${data.startAge} تا ${data.endAge} سال`);
     document.getElementById('heroMeta')!.innerHTML = metaHtml;
 
-    // Booking header
+    // Booking header (price/dates shown from cache too — only capacity is withheld)
     if (active) {
       livePrice = active.price;
       liveChildPrice = active.childPrice;
@@ -367,14 +374,39 @@ import { Shield, Phone } from '@lucide/astro';
 
     document.getElementById('tourMain')!.innerHTML = mainHtml;
 
-    // Show content (no-op if already visible from pre-populate)
-    if (!prePopulated) {
-      document.getElementById('pageLoading')!.style.display = 'none';
-      document.getElementById('tourContent')!.style.display = '';
+    // Show content
+    document.getElementById('pageLoading')!.style.display = 'none';
+    document.getElementById('tourContent')!.style.display = '';
+
+    // Session/capacity: only populate from live data, never from cache
+    if (liveSession) loadSession(data);
+  }
+
+  // ── Load tour data (stale-while-revalidate) ───────────────────
+  async function loadTour() {
+    const tourId = currentTourId();
+    if (!tourId) { location.href = '/'; return; }
+
+    // Show cached content immediately (without session/capacity)
+    const cached = getTourCache(tourId);
+    if (cached?.title) renderTour(cached, { liveSession: false });
+
+    // Always fetch fresh data in parallel
+    let data: any;
+    try {
+      data = await fetch(`https://api.winoper.com/api/Tour/${tourId}?sellerId=${SELLER_ID}`).then(r => r.json());
+    } catch {
+      if (!cached?.title) showError();
+      return;
     }
 
-    // Load live session status
-    loadSession(data);
+    if (!data?.title) {
+      if (!cached?.title) showError();
+      return;
+    }
+
+    setTourCache(tourId, data);
+    renderTour(data, { liveSession: true });
   }
 
   // ── Session status (booking card) ────────────────────────────
