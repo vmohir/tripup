@@ -104,7 +104,9 @@ const stats = [
 
 <script>
   import { getSiteData } from '../scripts/siteApi';
-  getSiteData().then(data => {
+
+  function updateStats() {
+    getSiteData().then(data => {
       const meta = data?.saleWebsite?.metaData;
       if (!meta) return;
       const set = (id: string, val: number | null, suffix = '') => {
@@ -116,6 +118,9 @@ const stats = [
       set('statOnline',     meta.onlineSaleCount,   '+');
       set('statPassengers', meta.passengersCount,    '+');
     }).catch(() => {});
+  }
+
+  document.addEventListener('astro:page-load', updateStats);
 </script>
 
 <style>
