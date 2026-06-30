@@ -129,105 +129,6 @@ import Footer from '../components/Footer.astro';
     return s === e ? s : `${s} – ${e}`;
   }
 
-  // ── Hero ─────────────────────────────────────────────────────
-
-  const bgEl      = document.querySelector('.hs-bg') as HTMLElement;
-  const titlesEl  = document.getElementById('hsTitles')!;
-  const panelsEl  = document.getElementById('hsInfoPanels')!;
-  const cardsEl   = document.getElementById('hsCards')!;
-  const progEl    = document.getElementById('hsProgress')!;
-  const curEl     = document.getElementById('hsCur')!;
-  const totEl     = document.getElementById('hsTot')!;
-
-  let bgItems:    HTMLElement[] = [];
-  let titleEls:   HTMLElement[] = [];
-  let infoPanels: HTMLElement[] = [];
-  let cardEls:    HTMLElement[] = [];
-  let progBtns:   HTMLElement[] = [];
-
-  function goTo(idx: number) {
-    [bgItems, titleEls, infoPanels, cardEls, progBtns].forEach(g =>
-      g.forEach(el => el.classList.remove('active'))
-    );
-    bgItems[idx]?.classList.add('active');
-    titleEls[idx]?.classList.add('active');
-    infoPanels[idx]?.classList.add('active');
-    cardEls[idx]?.classList.add('active');
-    progBtns[idx]?.classList.add('active');
-    curEl.textContent = String(idx + 1).padStart(2, '0').replace(/[0-9]/g, d => DIGITS[+d]);
-  }
-
-  function buildHero(tours: any[]) {
-    if (!tours.length) return;
-
-    totEl.textContent = '/' + String(tours.length).padStart(2, '0').replace(/[0-9]/g, d => DIGITS[+d]);
-
-    const overlay = bgEl.querySelector('.hs-overlay')!;
-
-    tours.forEach((t, i) => {
-      // Background
-      const bg = document.createElement('div');
-      bg.className = 'hs-bg-item' + (i === 0 ? ' active' : '');
-      const img = document.createElement('img');
-      img.src = imgUrl(t.photo, 1600);
-      img.alt = '';
-      img.loading = i === 0 ? 'eager' : 'lazy';
-      img.decoding = 'async';
-      bg.appendChild(img);
-      bgEl.insertBefore(bg, overlay);
-      bgItems.push(bg);
-
-      // Title
-      const h1 = document.createElement('h1');
-      h1.className = 'hs-title' + (i === 0 ? ' active' : '');
-      h1.textContent = t.title;
-      titlesEl.appendChild(h1);
-      titleEls.push(h1);
-
-      // Info panel
-      const panel = document.createElement('div');
-      panel.className = 'hs-info-panel' + (i === 0 ? ' active' : '');
-      panel.innerHTML = `
-        <p class="hs-info-name">${t.title}</p>
-        <p class="hs-info-date">${dateRange(t)}</p>
-        <p class="hs-info-desc">حرکت از ${t.cityName}</p>
-        <a href="/tour/${t.id}" class="hs-book-btn">
-          رزرو
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="7" y1="17" x2="17" y2="7"/>
-            <polyline points="7 7 17 7 17 17"/>
-          </svg>
-        </a>`;
-      panelsEl.appendChild(panel);
-      infoPanels.push(panel);
-
-      // Card
-      const card = document.createElement('button') as HTMLButtonElement;
-      card.className = 'hs-card' + (i === 0 ? ' active' : '');
-      card.type = 'button';
-      card.setAttribute('aria-label', `مشاهده تور ${t.title}`);
-      card.innerHTML = `
-        <img src="${imgUrl(t.photo, 400, 560)}" alt="${t.title}" loading="lazy" />
-        <div class="hs-card-ov">
-          <p class="hs-card-name">${t.title}</p>
-          <p class="hs-card-date">${dateRange(t)}</p>
-          <p class="hs-card-desc">حرکت از ${t.cityName}</p>
-        </div>`;
-      card.addEventListener('click', () => goTo(i));
-      cardsEl.appendChild(card);
-      cardEls.push(card);
-
-      // Progress button
-      const prog = document.createElement('button') as HTMLButtonElement;
-      prog.className = 'hs-prog' + (i === 0 ? ' active' : '');
-      prog.type = 'button';
-      prog.setAttribute('aria-label', `اسلاید ${i + 1}`);
-      prog.addEventListener('click', () => goTo(i));
-      progEl.appendChild(prog);
-      progBtns.push(prog);
-    });
-  }
-
   // ── Tour grid ─────────────────────────────────────────────────
 
   function cardHTML(t: any): string {
@@ -297,6 +198,98 @@ import Footer from '../components/Footer.astro';
   // ── Init ──────────────────────────────────────────────────────
 
   async function init() {
+    // Re-query DOM on every call so stale refs from prior navigations are gone
+    const bgEl     = document.querySelector('.hs-bg') as HTMLElement;
+    const titlesEl = document.getElementById('hsTitles')!;
+    const panelsEl = document.getElementById('hsInfoPanels')!;
+    const cardsEl  = document.getElementById('hsCards')!;
+    const progEl   = document.getElementById('hsProgress')!;
+    const curEl    = document.getElementById('hsCur')!;
+    const totEl    = document.getElementById('hsTot')!;
+
+    if (!bgEl) return; // not on the homepage
+
+    const bgItems:    HTMLElement[] = [];
+    const titleEls:   HTMLElement[] = [];
+    const infoPanels: HTMLElement[] = [];
+    const cardEls:    HTMLElement[] = [];
+    const progBtns:   HTMLElement[] = [];
+
+    function goTo(idx: number) {
+      [bgItems, titleEls, infoPanels, cardEls, progBtns].forEach(g =>
+        g.forEach(el => el.classList.remove('active'))
+      );
+      bgItems[idx]?.classList.add('active');
+      titleEls[idx]?.classList.add('active');
+      infoPanels[idx]?.classList.add('active');
+      cardEls[idx]?.classList.add('active');
+      progBtns[idx]?.classList.add('active');
+      curEl.textContent = String(idx + 1).padStart(2, '0').replace(/[0-9]/g, d => DIGITS[+d]);
+    }
+
+    function buildHero(tours: any[]) {
+      if (!tours.length) return;
+      totEl.textContent = '/' + String(tours.length).padStart(2, '0').replace(/[0-9]/g, d => DIGITS[+d]);
+      const overlay = bgEl.querySelector('.hs-overlay')!;
+      tours.forEach((t, i) => {
+        const bg = document.createElement('div');
+        bg.className = 'hs-bg-item' + (i === 0 ? ' active' : '');
+        const img = document.createElement('img');
+        img.src = imgUrl(t.photo, 1600);
+        img.alt = '';
+        img.loading = i === 0 ? 'eager' : 'lazy';
+        img.decoding = 'async';
+        bg.appendChild(img);
+        bgEl.insertBefore(bg, overlay);
+        bgItems.push(bg);
+
+        const h1 = document.createElement('h1');
+        h1.className = 'hs-title' + (i === 0 ? ' active' : '');
+        h1.textContent = t.title;
+        titlesEl.appendChild(h1);
+        titleEls.push(h1);
+
+        const panel = document.createElement('div');
+        panel.className = 'hs-info-panel' + (i === 0 ? ' active' : '');
+        panel.innerHTML = `
+          <p class="hs-info-name">${t.title}</p>
+          <p class="hs-info-date">${dateRange(t)}</p>
+          <p class="hs-info-desc">حرکت از ${t.cityName}</p>
+          <a href="/tour/${t.id}" class="hs-book-btn">
+            رزرو
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"/>
+              <polyline points="7 7 17 7 17 17"/>
+            </svg>
+          </a>`;
+        panelsEl.appendChild(panel);
+        infoPanels.push(panel);
+
+        const card = document.createElement('button') as HTMLButtonElement;
+        card.className = 'hs-card' + (i === 0 ? ' active' : '');
+        card.type = 'button';
+        card.setAttribute('aria-label', `مشاهده تور ${t.title}`);
+        card.innerHTML = `
+          <img src="${imgUrl(t.photo, 400, 560)}" alt="${t.title}" loading="lazy" />
+          <div class="hs-card-ov">
+            <p class="hs-card-name">${t.title}</p>
+            <p class="hs-card-date">${dateRange(t)}</p>
+            <p class="hs-card-desc">حرکت از ${t.cityName}</p>
+          </div>`;
+        card.addEventListener('click', () => goTo(i));
+        cardsEl.appendChild(card);
+        cardEls.push(card);
+
+        const prog = document.createElement('button') as HTMLButtonElement;
+        prog.className = 'hs-prog' + (i === 0 ? ' active' : '');
+        prog.type = 'button';
+        prog.setAttribute('aria-label', `اسلاید ${i + 1}`);
+        prog.addEventListener('click', () => goTo(i));
+        progEl.appendChild(prog);
+        progBtns.push(prog);
+      });
+    }
+
     try {
       const data = await getSiteData();
       const tours: any[] = data?.saleWebsite?.futureTours ?? [];
@@ -317,7 +310,7 @@ import Footer from '../components/Footer.astro';
     }
   }
 
-  init();
+  document.addEventListener('astro:page-load', init);
 </script>
 
 <style is:global>
