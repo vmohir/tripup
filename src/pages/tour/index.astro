@@ -128,8 +128,12 @@ import { Shield, Phone } from '@lucide/astro';
 <script>
   import { MapPin, Calendar, ChartBar, User } from 'lucide';
 
-  function iconSvg(icon: (props?: any) => Element, size = 16): string {
-    return icon({ size, strokeWidth: 2 }).outerHTML;
+  type IconNode = [string, Record<string, string>][];
+  function iconSvg(icon: IconNode, size = 16): string {
+    const inner = icon.map(([tag, attrs]) =>
+      `<${tag} ${Object.entries(attrs).map(([k,v]) => `${k}="${v}"`).join(' ')}/>`
+    ).join('');
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
   }
 
   const SELLER_ID = 305;
