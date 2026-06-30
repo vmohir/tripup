@@ -1,4 +1,6 @@
 ---
+import { Mountain, Compass, CreditCard, Users, Phone, Mail, MapPin } from '@lucide/astro';
+
 const categories = [
   'طبیعت‌گردی', 'کوهنوردی', 'رودتریپ', 'اکوتوریسم',
   'تور گیلان', 'تور مازندران', 'تور اردبیل', 'تور آذربایجان',
@@ -6,34 +8,10 @@ const categories = [
 ];
 
 const stats = [
-  {
-    id: 'statTours',
-    label: 'تور برگزار شده',
-    icon: `<path d="M3 18h18" stroke-linecap="round"/>
-           <path d="M12 3L5 18h14L12 3z" stroke-linejoin="round"/>
-           <path d="M9.5 10.5l2.5-5 2.5 5" stroke-linecap="round" stroke-linejoin="round"/>`,
-  },
-  {
-    id: 'statDays',
-    label: 'روز تجربه',
-    icon: `<circle cx="12" cy="12" r="10"/>
-           <polygon points="16.24,7.76 14.12,14.12 7.76,16.24 9.88,9.88" fill="currentColor" stroke="none"/>`,
-  },
-  {
-    id: 'statOnline',
-    label: 'خرید آنلاین',
-    icon: `<rect x="2" y="5" width="20" height="14" rx="2"/>
-           <line x1="2" y1="10" x2="22" y2="10" stroke-linecap="round"/>
-           <line x1="6" y1="15" x2="10" y2="15" stroke-linecap="round"/>`,
-  },
-  {
-    id: 'statPassengers',
-    label: 'مسافر',
-    icon: `<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" stroke-linecap="round"/>
-           <circle cx="9" cy="7" r="4"/>
-           <path d="M23 21v-2a4 4 0 00-3-3.87" stroke-linecap="round"/>
-           <path d="M16 3.13a4 4 0 010 7.75" stroke-linecap="round"/>`,
-  },
+  { id: 'statTours',      label: 'تور برگزار شده', Icon: Mountain   },
+  { id: 'statDays',       label: 'روز تجربه',       Icon: Compass    },
+  { id: 'statOnline',     label: 'خرید آنلاین',     Icon: CreditCard },
+  { id: 'statPassengers', label: 'مسافر',            Icon: Users      },
 ];
 ---
 
@@ -41,16 +19,13 @@ const stats = [
   <!-- Stats strip -->
   <div class="stats-strip">
     <div class="container stats-grid">
-      {stats.map(stat => (
+      {stats.map(({ id, label, Icon }) => (
         <div class="stat-item">
           <div class="stat-icon">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.75"
-                 stroke-linecap="round" stroke-linejoin="round"
-                 set:html={stat.icon} />
+            <Icon size={26} strokeWidth={1.75} />
           </div>
-          <span class="stat-value" id={stat.id}>—</span>
-          <span class="stat-label">{stat.label}</span>
+          <span class="stat-value" id={id}>—</span>
+          <span class="stat-label">{label}</span>
         </div>
       ))}
     </div>
@@ -75,23 +50,15 @@ const stats = [
         </p>
         <div class="footer-contact">
           <a href="tel:09335544559" class="contact-item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.06 1.18 2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
+            <Phone size={15} strokeWidth={2} />
             <span dir="ltr">09335544559</span>
           </a>
           <a href="mailto:sinaaghakhani.sa@gmail.com" class="contact-item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2"/>
-              <polyline points="22,6 12,13 2,6" stroke="currentColor" stroke-width="2"/>
-            </svg>
+            <Mail size={15} strokeWidth={2} />
             sinaaghakhani.sa@gmail.com
           </a>
           <div class="contact-item">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" stroke="currentColor" stroke-width="2"/>
-              <circle cx="12" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
-            </svg>
+            <MapPin size={15} strokeWidth={2} />
             تهران، امیرآباد شمالی
           </div>
         </div>
