@@ -148,6 +148,26 @@ import { Phone } from '@lucide/astro';
     return House;
   }
 
+  function tagVehicle(tags: string[]): { icon: IconNode; label: string } | null {
+    for (const tag of (tags ?? [])) {
+      const t = tag.toLowerCase();
+      if (t.includes('اتوبوس') || t.includes('bus')) return { icon: Bus, label: 'اتوبوس' };
+      if (t.includes('خودروی شخصی') || t.includes('privatecar') || t.includes('خودرو')) return { icon: Car, label: tag };
+      if (t.includes('مینی‌بوس') || t.includes('مینی بوس')) return { icon: Bus, label: tag };
+    }
+    return null;
+  }
+
+  function tagAcc(tags: string[]): { icon: IconNode; label: string } | null {
+    for (const tag of (tags ?? [])) {
+      if (tag.includes('هتل') || tag.includes('کلبه') || tag.includes('کمپ') ||
+          tag.includes('بدون اقامت') || tag.includes('ویلا') ||
+          tag.includes('خانه محلی') || tag.includes('اقامتگاه'))
+        return { icon: accIcon(tag), label: tag };
+    }
+    return null;
+  }
+
   function cardHTML(t: any): string {
     const dateS = formatDate(t.start);
     const dateE = formatDate(t.end);
@@ -156,6 +176,10 @@ import { Phone } from '@lucide/astro';
     const capClass = cap <= 5 ? 'meta-item meta-urgent' : 'meta-item';
     const capLabel = cap <= 5 ? `تنها ${toPer(cap)} جای خالی` : `${toPer(cap)} جای خالی`;
     const capHtml = `<div class="${capClass}">${iconSvg(UserRoundArrowLeft, 13)} ${capLabel}</div>`;
+    const vehicle = tagVehicle(t.tags);
+    const acc = tagAcc(t.tags);
+    const vehicleHtml = vehicle ? `<div class="meta-item">${iconSvg(vehicle.icon, 13)} ${vehicle.label}</div>` : '';
+    const accHtml = acc ? `<div class="meta-item">${iconSvg(acc.icon, 13)} ${acc.label}</div>` : '';
     return `
       <a href="/tour/${t.id}" class="tour-card">
         <div class="card-image">
@@ -173,6 +197,8 @@ import { Phone } from '@lucide/astro';
               ${iconSvg(Calendar, 13)}
               ${dateStr}
             </div>
+            ${vehicleHtml}
+            ${accHtml}
             ${capHtml}
           </div>
           <div class="card-footer">
