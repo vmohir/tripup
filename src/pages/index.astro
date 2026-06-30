@@ -235,7 +235,7 @@ import Footer from '../components/Footer.astro';
         const bg = document.createElement('div');
         bg.className = 'hs-bg-item' + (i === 0 ? ' active' : '');
         const img = document.createElement('img');
-        img.src = imgUrl(t.photo, 1600);
+        img.src = imgUrl(t.photos?.[0] ?? t.photo, 1600);
         img.alt = '';
         img.loading = i === 0 ? 'eager' : 'lazy';
         img.decoding = 'async';
@@ -270,7 +270,7 @@ import Footer from '../components/Footer.astro';
         card.type = 'button';
         card.setAttribute('aria-label', `مشاهده تور ${t.title}`);
         card.innerHTML = `
-          <img src="${imgUrl(t.photo, 400, 560)}" alt="${t.title}" loading="lazy" />
+          <img src="${imgUrl(t.photos?.[1] ?? t.photos?.[0] ?? t.photo, 400, 560)}" alt="${t.title}" loading="lazy" />
           <div class="hs-card-ov">
             <p class="hs-card-name">${t.title}</p>
             <p class="hs-card-date">${dateRange(t)}</p>
