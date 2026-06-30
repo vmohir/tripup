@@ -93,6 +93,7 @@ import { Phone } from '@lucide/astro';
 
 <script>
   import { getSiteData } from '../scripts/siteApi';
+  import { withImageFallback } from '../scripts/imageWithFallback';
   import { MapPin, Calendar, Bus, Car, House, Hotel, TentTree, Tent, Mountain, School, ArrowUpRight, UserRoundArrowLeft } from 'lucide';
   const DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
@@ -234,6 +235,9 @@ import { Phone } from '@lucide/astro';
     grid.innerHTML = tours
       .map(t => `<div class="tour-item" data-style="${tourCategory(t)}">${cardHTML(t)}</div>`)
       .join('');
+    grid.querySelectorAll<HTMLImageElement>('.card-image img').forEach(img => {
+      withImageFallback(img, [img.src]);
+    });
   }
 
   // ── Pre-navigate: tag elements + cache data for tour transitions ──
@@ -322,13 +326,15 @@ import { Phone } from '@lucide/astro';
         const bg = document.createElement('div');
         bg.className = 'hs-bg-item' + (i === 0 ? ' active' : '');
         const img = document.createElement('img');
-        img.src = imgUrl(t.photos?.[0] ?? t.photo, 1600);
+        const bgSrc = imgUrl(t.photos?.[0] ?? t.photo, 1600);
+        img.src = bgSrc;
         img.alt = '';
         img.loading = i === 0 ? 'eager' : 'lazy';
         img.decoding = 'async';
         bg.appendChild(img);
         bgEl.insertBefore(bg, overlay);
         bgItems.push(bg);
+        withImageFallback(img, [bgSrc]);
 
         const h1 = document.createElement('h1');
         h1.className = 'hs-title' + (i === 0 ? ' active' : '');
@@ -379,6 +385,8 @@ import { Phone } from '@lucide/astro';
         card.addEventListener('click', () => goTo(i));
         cardsEl.appendChild(card);
         cardEls.push(card);
+        const cardImg = card.querySelector('img') as HTMLImageElement | null;
+        if (cardImg) withImageFallback(cardImg, [cardImg.src]);
 
         const prog = document.createElement('button') as HTMLButtonElement;
         prog.className = 'hs-prog' + (i === 0 ? ' active' : '');

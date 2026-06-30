@@ -127,6 +127,7 @@ import { Shield, Phone } from '@lucide/astro';
 
 <script>
   import { MapPin, Calendar, ChartBar, User } from 'lucide';
+  import { withImageFallback } from '../../scripts/imageWithFallback';
 
   type IconNode = [string, Record<string, string>][];
   function iconSvg(icon: IconNode, size = 16): string {
@@ -290,8 +291,10 @@ import { Shield, Phone } from '@lucide/astro';
 
     // Hero image
     const heroImg = document.getElementById('heroImg') as HTMLImageElement;
-    heroImg.src = imgUrl((data.photos as string[])?.[0] ?? '', 1200);
+    const photoUrls = ((data.photos as string[]) ?? []).map(p => imgUrl(p, 1200)).filter(Boolean);
+    heroImg.src = photoUrls[0] ?? '';
     heroImg.alt = title;
+    if (photoUrls.length) withImageFallback(heroImg, photoUrls);
 
     // Hero text
     document.getElementById('heroBreadcrumb')!.textContent = title;
