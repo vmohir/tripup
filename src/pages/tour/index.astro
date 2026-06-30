@@ -500,7 +500,7 @@ import { Shield, Phone } from '@lucide/astro';
   function iconUser(): string { return iconSvg(User); }
 
   // ── Start ─────────────────────────────────────────────────────
-  loadTour();
+  document.addEventListener('astro:page-load', loadTour);
 </script>
 
 <style is:global>
