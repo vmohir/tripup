@@ -93,7 +93,7 @@ import { Phone } from '@lucide/astro';
 
 <script>
   import { getSiteData } from '../scripts/siteApi';
-  import { MapPin, Calendar, Bus, Car, House, Birdhouse, ArrowUpRight } from 'lucide';
+  import { MapPin, Calendar, Bus, Car, House, Hotel, TentTree, Tent, Mountain, School, ArrowUpRight, UserRoundArrowLeft } from 'lucide';
   const DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
   type IconNode = [string, Record<string, string>][];
@@ -139,13 +139,23 @@ import { Phone } from '@lucide/astro';
 
   // ── Tour grid ─────────────────────────────────────────────────
 
+  function accIcon(name: string): IconNode {
+    if (name.includes('هتل'))            return Hotel;
+    if (name.includes('کلبه'))           return TentTree;
+    if (name.includes('کمپ'))            return Tent;
+    if (name.includes('بدون اقامت'))     return Mountain;
+    if (name.includes('ویلا'))           return School;
+    return House;
+  }
+
   function cardHTML(t: any): string {
     const dateS = formatDate(t.start);
     const dateE = formatDate(t.end);
     const dateStr = dateS === dateE ? dateS : `${dateS} تا ${dateE}`;
-    const urgent = t.remainingCapacity <= 5
-      ? `<div class="meta-item meta-urgent">تنها ${toPer(t.remainingCapacity)} جای خالی</div>`
-      : '';
+    const cap = t.remainingCapacity ?? 0;
+    const capClass = cap <= 5 ? 'meta-item meta-urgent' : 'meta-item';
+    const capLabel = cap <= 5 ? `تنها ${toPer(cap)} جای خالی` : `${toPer(cap)} جای خالی`;
+    const capHtml = `<div class="${capClass}">${iconSvg(UserRoundArrowLeft, 13)} ${capLabel}</div>`;
     return `
       <a href="/tour/${t.id}" class="tour-card">
         <div class="card-image">
@@ -163,7 +173,7 @@ import { Phone } from '@lucide/astro';
               ${iconSvg(Calendar, 13)}
               ${dateStr}
             </div>
-            ${urgent}
+            ${capHtml}
           </div>
           <div class="card-footer">
             <div class="card-price">
@@ -268,8 +278,7 @@ import { Phone } from '@lucide/astro';
         let accHtml = '';
         const acc = (t.accommodations ?? [])[0];
         if (acc) {
-          const accIcon = acc.includes('کلبه') ? iconSvg(Birdhouse) : iconSvg(House);
-          accHtml = `<div class="hs-detail-row">${accIcon} ${acc}</div>`;
+          accHtml = `<div class="hs-detail-row">${iconSvg(accIcon(acc))} ${acc}</div>`;
         }
 
         panel.innerHTML = `
