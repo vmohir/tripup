@@ -25,7 +25,7 @@ const categories = [
     <nav class="nav" id="desktopNav">
       <a href="/" class="nav-link" data-nav="home"><span class="nav-pill-bg"></span>صفحه اصلی</a>
       {categories.map(cat => (
-        <a href={`/?category=${cat.value}#tours`} class="nav-link" data-nav={cat.value}><span class="nav-pill-bg"></span>{cat.label}</a>
+        <a href={`/?category=${cat.value}`} class="nav-link" data-nav={cat.value}><span class="nav-pill-bg"></span>{cat.label}</a>
       ))}
     </nav>
 
@@ -47,7 +47,7 @@ const categories = [
   <div class="mobile-nav" id="mobileNav">
     <a href="/" class="mobile-nav-link" data-mobile-nav="home">صفحه اصلی</a>
     {categories.map(cat => (
-      <a href={`/?category=${cat.value}#tours`} class="mobile-nav-link" data-mobile-nav={cat.value}>{cat.label}</a>
+      <a href={`/?category=${cat.value}`} class="mobile-nav-link" data-mobile-nav={cat.value}>{cat.label}</a>
     ))}
     <a href="/tracking" class="mobile-nav-link">پیگیری سفر</a>
     <a href="tel:09335544559" class="mobile-nav-phone">۰۹۳۳۵۵۴۴۵۵۹</a>
@@ -106,8 +106,17 @@ const categories = [
     });
   }
 
+  function scrollToToursIfCategory() {
+    if (new URLSearchParams(location.search).get('category')) {
+      document.getElementById('tours')?.scrollIntoView({ behavior: 'instant' });
+    }
+  }
+
   initHeader();
-  document.addEventListener('astro:after-swap', initHeader);
+  document.addEventListener('astro:after-swap', () => {
+    initHeader();
+    scrollToToursIfCategory();
+  });
 </script>
 
 <style>
