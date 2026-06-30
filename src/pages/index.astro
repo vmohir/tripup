@@ -140,20 +140,32 @@ import { Phone } from '@lucide/astro';
   // ── Tour grid ─────────────────────────────────────────────────
 
   function accIcon(name: string): IconNode {
-    if (name.includes('هتل'))            return Hotel;
-    if (name.includes('کلبه'))           return TentTree;
-    if (name.includes('کمپ'))            return Tent;
-    if (name.includes('بدون اقامت'))     return Mountain;
-    if (name.includes('ویلا'))           return School;
+    if (name.includes('هتل'))                          return Hotel;
+    if (name.includes('کلبه'))                         return TentTree;
+    if (name.includes('کمپ'))                          return Tent;
+    if (name.includes('بدون اقامت'))                   return Mountain;
+    if (name.includes('ویلا'))                         return School;
+    if (name.includes('اقامتگاه') || name.includes('بومگردی')) return House;
     return House;
   }
 
+  function vehicleIcon(type: string): { icon: IconNode; label: string } | null {
+    const t = type.toLowerCase();
+    if (t.includes('bus'))        return { icon: Bus, label: 'اتوبوس' };
+    if (t.includes('privatecar')) return { icon: Car, label: 'خودروی شخصی' };
+    return null;
+  }
+
+  // Note: futureTours.tags only carry category labels (e.g. "تورهای چندروزه").
+  // Vehicle and accommodation data is NOT in tags for regular tour cards — these
+  // helpers will silently return null for most tours but are kept for forward-compat.
   function tagVehicle(tags: string[]): { icon: IconNode; label: string } | null {
     for (const tag of (tags ?? [])) {
+      const v = vehicleIcon(tag);
+      if (v) return v;
       const t = tag.toLowerCase();
-      if (t.includes('اتوبوس') || t.includes('bus')) return { icon: Bus, label: 'اتوبوس' };
-      if (t.includes('خودروی شخصی') || t.includes('privatecar') || t.includes('خودرو')) return { icon: Car, label: tag };
-      if (t.includes('مینی‌بوس') || t.includes('مینی بوس')) return { icon: Bus, label: tag };
+      if (t.includes('اتوبوس')) return { icon: Bus, label: 'اتوبوس' };
+      if (t.includes('خودرو'))  return { icon: Car, label: tag };
     }
     return null;
   }
@@ -161,7 +173,7 @@ import { Phone } from '@lucide/astro';
   function tagAcc(tags: string[]): { icon: IconNode; label: string } | null {
     for (const tag of (tags ?? [])) {
       if (tag.includes('هتل') || tag.includes('کلبه') || tag.includes('کمپ') ||
-          tag.includes('بدون اقامت') || tag.includes('ویلا') ||
+          tag.includes('بدون اقامت') || tag.includes('ویلا') || tag.includes('بومگردی') ||
           tag.includes('خانه محلی') || tag.includes('اقامتگاه'))
         return { icon: accIcon(tag), label: tag };
     }
@@ -327,16 +339,12 @@ import { Phone } from '@lucide/astro';
         const panel = document.createElement('div');
         panel.className = 'hs-info-panel' + (i === 0 ? ' active' : '');
 
-        // Vehicle row
+        // Vehicle row — featuredTours provides vehicleTypes[] at top level
         let vehicleHtml = '';
-        const v = t.sessions?.[0]?.vehicles?.[0];
-        if (v) {
-          const vn = (v.vehicleType ?? v.type ?? v.name ?? '').toString().toLowerCase();
-          if (vn.includes('bus') || vn.includes('d+')) {
-            vehicleHtml = `<div class="hs-detail-row">${iconSvg(Bus)} اتوبوس</div>`;
-          } else if (vn.includes('privatecar') || vn.includes('private')) {
-            vehicleHtml = `<div class="hs-detail-row">${iconSvg(Car)} خودروی شخصی</div>`;
-          }
+        const vType = (t.vehicleTypes ?? [])[0] as string | undefined;
+        if (vType) {
+          const veh = vehicleIcon(vType);
+          if (veh) vehicleHtml = `<div class="hs-detail-row">${iconSvg(veh.icon)} ${veh.label}</div>`;
         }
 
         // Accommodation row
