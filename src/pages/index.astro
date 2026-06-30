@@ -213,6 +213,7 @@ import { Phone } from '@lucide/astro';
   }
 
   function buildGrid(tours: any[]) {
+    _cachedTours = tours;
     const grid = document.getElementById('toursGrid')!;
     if (!tours.length) {
       grid.innerHTML = '<p class="no-tours">در حال حاضر تور فعالی وجود ندارد.</p>';
@@ -222,6 +223,43 @@ import { Phone } from '@lucide/astro';
       .map(t => `<div class="tour-item" data-style="${tourCategory(t)}">${cardHTML(t)}</div>`)
       .join('');
   }
+
+  // ── Pre-navigate: tag elements + cache data for tour transitions ──
+
+  let _cachedTours: any[] = [];
+  let _heroTours:   any[] = [];
+
+  function storePendingTour(id: number, allTours: any[]) {
+    const t = allTours.find(t => t.id === id);
+    if (!t) return;
+    sessionStorage.setItem('pending_tour', JSON.stringify({
+      id:       t.id,
+      title:    t.title,
+      photo:    t.photos?.[0] ?? t.photo,
+      cityName: t.cityName ?? t.startCity,
+      start:    t.start    ?? t.startTime,
+      end:      t.end      ?? t.endTime,
+    }));
+  }
+
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('a[href*="/tour/"]') as HTMLAnchorElement | null;
+    if (!link) return;
+    const m = link.href.match(/\/tour\/(\d+)/);
+    if (!m) return;
+    const id = parseInt(m[1]);
+    // Tag image on tour grid cards for shared-element transition
+    const cardImg   = link.querySelector('.card-image img') as HTMLImageElement | null;
+    const cardTitle = link.querySelector('.card-title')     as HTMLElement | null;
+    if (cardImg)   cardImg.style.viewTransitionName   = 'tour-hero-img';
+    if (cardTitle) cardTitle.style.viewTransitionName = 'tour-hero-title';
+    // For hero book buttons, tag the active background image instead
+    if (!cardImg) {
+      const heroBg = document.querySelector('.hs-bg-item.active img') as HTMLImageElement | null;
+      if (heroBg) heroBg.style.viewTransitionName = 'tour-hero-img';
+    }
+    storePendingTour(id, [..._cachedTours, ..._heroTours]);
+  }, { capture: true });
 
   // ── Filter ────────────────────────────────────────────────────
 
@@ -264,6 +302,7 @@ import { Phone } from '@lucide/astro';
     }
 
     function buildHero(tours: any[]) {
+      _heroTours = tours;
       if (!tours.length) return;
       totEl.textContent = '/' + String(tours.length).padStart(2, '0').replace(/[0-9]/g, d => DIGITS[+d]);
       const overlay = bgEl.querySelector('.hs-overlay')!;

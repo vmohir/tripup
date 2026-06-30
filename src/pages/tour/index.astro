@@ -137,9 +137,64 @@ import { Shield, Phone } from '@lucide/astro';
   }
 
   const SELLER_ID = 305;
-  const tourId = parseInt(location.pathname.replace(/^\/tour\//, '').replace(/\/$/, ''), 10);
 
-  if (!tourId) location.href = '/';
+  function currentTourId(): number {
+    return parseInt(location.pathname.replace(/^\/tour\//, '').replace(/\/$/, ''), 10);
+  }
+
+  // ── Skeleton placeholder ──────────────────────────────────────
+  function skeletonMain(): string {
+    const card = () => `<div class="sk-info-card"><div class="sk-icon"></div><div class="sk-lines"><div class="sk-line sk-short"></div><div class="sk-line"></div></div></div>`;
+    const line = (w = '100%') => `<div class="sk-line" style="width:${w}"></div>`;
+    return `
+      <div class="sk-info-grid">${Array(4).fill(0).map(card).join('')}</div>
+      <div class="sk-section">${line('40%')}${line()}${line('85%')}${line('70%')}${line('90%')}</div>
+      <div class="sk-section">${line('40%')}${line()}${line('80%')}${line('65%')}</div>`;
+  }
+
+  // ── Pre-populate hero from card data (fires inside View Transition) ──
+  function tryPrePopulate() {
+    const tourId = currentTourId();
+    if (!tourId) return;
+    const raw = sessionStorage.getItem('pending_tour');
+    if (!raw) return;
+    let pre: any;
+    try { pre = JSON.parse(raw); } catch { return; }
+    if (pre.id !== tourId) return;
+    sessionStorage.removeItem('pending_tour');
+
+    const heroImg = document.getElementById('heroImg') as HTMLImageElement | null;
+    if (heroImg) { heroImg.src = imgUrl(pre.photo, 1200); heroImg.alt = pre.title ?? ''; }
+
+    const heroTitle = document.getElementById('heroTitle');
+    if (heroTitle) heroTitle.textContent = pre.title ?? '';
+
+    const breadcrumb = document.getElementById('heroBreadcrumb');
+    if (breadcrumb) breadcrumb.textContent = pre.title ?? '';
+
+    let meta = '';
+    if (pre.cityName) meta += metaItem(iconPin(), pre.cityName);
+    try {
+      const ds = formatDate(pre.start);
+      const de = pre.end ? formatDate(pre.end) : '';
+      if (ds) meta += metaItem(iconCal(), ds + (de && de !== ds ? ` تا ${de}` : ''));
+    } catch {}
+    const heroMeta = document.getElementById('heroMeta');
+    if (heroMeta) heroMeta.innerHTML = meta;
+
+    const pageLoading = document.getElementById('pageLoading');
+    const tourContent = document.getElementById('tourContent');
+    if (pageLoading) pageLoading.style.display = 'none';
+    if (tourContent) tourContent.style.display  = '';
+
+    const tourMain = document.getElementById('tourMain');
+    if (tourMain) tourMain.innerHTML = skeletonMain();
+  }
+
+  // Run immediately when module first loads (first navigation into tour page)
+  tryPrePopulate();
+  // Run on each subsequent navigation (module already loaded)
+  document.addEventListener('astro:after-swap', tryPrePopulate);
 
   const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 
@@ -208,6 +263,11 @@ import { Shield, Phone } from '@lucide/astro';
 
   // ── Load tour data ────────────────────────────────────────────
   async function loadTour() {
+    const tourId = currentTourId();
+    if (!tourId) { location.href = '/'; return; }
+
+    const prePopulated = document.getElementById('pageLoading')?.style.display === 'none';
+
     let data: any;
     try {
       data = await fetch(`https://api.winoper.com/api/Tour/${tourId}?sellerId=${SELLER_ID}`).then(r => r.json());
@@ -307,9 +367,11 @@ import { Shield, Phone } from '@lucide/astro';
 
     document.getElementById('tourMain')!.innerHTML = mainHtml;
 
-    // Show content
-    document.getElementById('pageLoading')!.style.display = 'none';
-    document.getElementById('tourContent')!.style.display = '';
+    // Show content (no-op if already visible from pre-populate)
+    if (!prePopulated) {
+      document.getElementById('pageLoading')!.style.display = 'none';
+      document.getElementById('tourContent')!.style.display = '';
+    }
 
     // Load live session status
     loadSession(data);
@@ -523,6 +585,57 @@ import { Shield, Phone } from '@lucide/astro';
 </style>
 
 <style is:global>
+  /* ── View transition shared elements ── */
+  #heroImg   { view-transition-name: tour-hero-img; }
+  #heroTitle { view-transition-name: tour-hero-title; }
+
+  /* ── Skeleton loader ── */
+  @keyframes sk-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .sk-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+  .sk-info-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: white;
+    border: 1px solid var(--stone-100);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+  .sk-icon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: sk-shimmer 1.4s infinite;
+  }
+  .sk-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; padding-top: 4px; }
+  .sk-line {
+    height: 12px; border-radius: 6px;
+    background: linear-gradient(90deg,#f0f0f0 25%,#e8e8e8 50%,#f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: sk-shimmer 1.4s infinite;
+  }
+  .sk-short { width: 55%; }
+  .sk-section {
+    background: white;
+    border: 1px solid var(--stone-100);
+    border-radius: 14px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sk-section .sk-line:first-child { width: 35%; height: 16px; margin-bottom: 4px; }
+
   .page-loading {
     min-height: 60vh;
     display: flex;
