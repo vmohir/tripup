@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { Shield, Phone } from '@lucide/astro';
+import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
 ---
 
 <Layout title="تریپ‌آپ | تور">
@@ -20,6 +20,14 @@ import { Shield, Phone } from '@lucide/astro';
       <div class="container hero-content">
         <h1 class="hero-title" id="heroTitle"></h1>
         <div class="hero-meta" id="heroMeta"></div>
+      </div>
+      <div class="hero-slide-nav" id="heroSlideNav" style="display:none">
+        <button class="hero-slide-btn" id="heroPrevBtn" aria-label="قبلی">
+          <ChevronLeft size={20} strokeWidth={2.5} />
+        </button>
+        <button class="hero-slide-btn" id="heroNextBtn" aria-label="بعدی">
+          <ChevronRight size={20} strokeWidth={2.5} />
+        </button>
       </div>
     </section>
 
@@ -280,12 +288,54 @@ import { Shield, Phone } from '@lucide/astro';
     const title = (data.title as string).trim();
     document.title = `${title} | تریپ‌آپ`;
 
-    // Hero image
-    const heroImg = document.getElementById('heroImg') as HTMLImageElement;
+    // Hero slides
+    const heroContainer = document.querySelector('.hero-img') as HTMLElement;
+    const heroOverlay = heroContainer.querySelector('.hero-overlay')!;
+    heroContainer.querySelectorAll('.hero-slide, #heroImg').forEach(el => el.remove());
+
     const photoUrls = ((data.photos as string[]) ?? []).map(p => imgUrl(p, 1200)).filter(Boolean);
-    heroImg.src = photoUrls[0] ?? '';
-    heroImg.alt = title;
-    if (photoUrls.length) withImageFallback(heroImg, photoUrls);
+    const slides: HTMLDivElement[] = [];
+
+    photoUrls.forEach((url, i) => {
+      const slide = document.createElement('div');
+      slide.className = 'hero-slide';
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = i === 0 ? title : '';
+      img.loading = i === 0 ? 'eager' : 'lazy';
+      slide.appendChild(img);
+      heroContainer.insertBefore(slide, heroOverlay);
+      slides.push(slide);
+      withImageFallback(img, [url]);
+    });
+
+    // Activate first slide with no transition
+    if (slides[0]) {
+      slides[0].classList.add('instant', 'active');
+      requestAnimationFrame(() => requestAnimationFrame(() => slides[0]?.classList.remove('instant')));
+    }
+
+    // Slide navigation
+    let slideIdx = 0;
+    const slideNav = document.getElementById('heroSlideNav')!;
+    slideNav.style.display = slides.length > 1 ? '' : 'none';
+
+    function goToSlide(nextIdx: number) {
+      if (nextIdx === slideIdx) return;
+      const outgoing = slides[slideIdx];
+      const incoming = slides[nextIdx];
+      outgoing.classList.remove('active');
+      outgoing.classList.add('leaving');
+      incoming.classList.remove('leaving');
+      incoming.classList.add('active');
+      slideIdx = nextIdx;
+      setTimeout(() => outgoing.classList.remove('leaving'), 700);
+    }
+
+    (document.getElementById('heroPrevBtn') as HTMLButtonElement).onclick =
+      () => goToSlide((slideIdx - 1 + slides.length) % slides.length);
+    (document.getElementById('heroNextBtn') as HTMLButtonElement).onclick =
+      () => goToSlide((slideIdx + 1) % slides.length);
 
     // Hero text
     document.getElementById('heroTitle')!.textContent = title;
@@ -681,10 +731,28 @@ import { Shield, Phone } from '@lucide/astro';
   }
 
   .tour-hero { position: relative; height: 55vh; min-height: 380px; display: flex; align-items: flex-end; overflow: hidden; }
-  .hero-img { position: absolute; inset: 0; }
-  .hero-img img { width: 100%; height: 100%; object-fit: cover; }
-  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%); }
-  .hero-content { position: relative; z-index: 1; color: white; padding-bottom: 2.5rem; }
+  .hero-img { position: absolute; inset: 0; overflow: hidden; }
+  .hero-img > img, .hero-slide img { width: 100%; height: 100%; object-fit: cover; }
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%); z-index: 3; }
+  .hero-content { position: relative; z-index: 4; color: white; padding-bottom: 2.5rem; }
+
+  .hero-slide { position: absolute; inset: 0; transform: translateY(-100%); transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0; }
+  .hero-slide.active { transform: translateY(0); z-index: 2; }
+  .hero-slide.leaving { transform: translateY(0); z-index: 1; transition: none; }
+  .hero-slide.instant { transition: none !important; }
+
+  .hero-slide-nav { position: absolute; bottom: 2rem; left: 2rem; display: flex; gap: 0.4rem; z-index: 5; }
+  .hero-slide-btn {
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.15);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 8px;
+    color: white;
+    transition: background 0.2s;
+  }
+  .hero-slide-btn:hover { background: rgba(255,255,255,0.3); }
   .hero-title { font-size: clamp(1.6rem, 4vw, 2.5rem); font-weight: 800; margin-bottom: 0.5rem; line-height: 1.3; }
   .hero-meta { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
   .hero-meta-item { display: flex; align-items: center; gap: 5px; font-size: 0.85rem; color: rgba(255,255,255,0.8); }
