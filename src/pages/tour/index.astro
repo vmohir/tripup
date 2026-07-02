@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
+import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/astro';
 ---
 
 <Layout title="تریپ‌آپ | تور">
@@ -52,17 +52,23 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
               <div class="session-status" id="sessionStatus">
                 <div class="session-loading">در حال بارگذاری اطلاعات...</div>
               </div>
-              <div class="form-group">
-                <label for="adults">تعداد بزرگسال <span class="req">*</span></label>
-                <div class="counter-input">
+              <div class="counter-row">
+                <div class="counter-info">
+                  <div class="counter-label">بزرگسال</div>
+                  <div class="counter-sub">۱۳ سال به بالا</div>
+                </div>
+                <div class="counter-ctrl">
                   <button type="button" class="counter-btn" id="decAdults">−</button>
                   <input type="number" id="adults" value="1" min="1" max="10" readonly />
                   <button type="button" class="counter-btn" id="incAdults">+</button>
                 </div>
               </div>
-              <div class="form-group">
-                <label for="children">تعداد کودک (زیر ۱۲ سال)</label>
-                <div class="counter-input">
+              <div class="counter-row">
+                <div class="counter-info">
+                  <div class="counter-label">کودک</div>
+                  <div class="counter-sub">زیر ۱۲ سال</div>
+                </div>
+                <div class="counter-ctrl">
                   <button type="button" class="counter-btn" id="decChildren">−</button>
                   <input type="number" id="children" value="0" min="0" max="5" readonly />
                   <button type="button" class="counter-btn" id="incChildren">+</button>
@@ -88,7 +94,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
 
           <form id="step2" style="display:none" novalidate>
             <div class="booking-form">
-              <button type="button" class="back-btn" id="backBtn">← بازگشت</button>
               <h3 class="form-title">اطلاعات مسافران</h3>
               <div id="passengersContainer"></div>
               <div class="price-summary" style="margin-top:0.5rem">
@@ -97,7 +102,13 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
                   <span id="totalPrice2">—</span>
                 </div>
               </div>
-              <button type="submit" class="submit-btn" id="submitBtn">پرداخت آنلاین</button>
+              <div class="form-actions-row">
+                <button type="button" class="back-btn" id="backBtn">
+                  بازگشت
+                  <ArrowRight size={14} strokeWidth={2.5} />
+                </button>
+                <button type="submit" class="submit-btn" id="submitBtn">پرداخت آنلاین</button>
+              </div>
               <div id="submitError" class="submit-error" style="display:none"></div>
               <p class="form-note">
                 <Shield size={13} strokeWidth={2} />
@@ -128,7 +139,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
 </Layout>
 
 <script>
-  import { MapPin, Calendar, ChartBar, User, Hotel, Compass } from 'lucide';
+  import { MapPin, Calendar, ChartBar, User, Hotel, Compass, Mars, Venus } from 'lucide';
   import { withImageFallback } from '../../scripts/imageWithFallback';
 
   type IconNode = [string, Record<string, string>][];
@@ -467,8 +478,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
 
     statusEl.innerHTML = `
       <div class="session-info">
-        <div class="session-row"><span class="session-label">حرکت</span><span class="session-val">${fmtDateTime(session.startTime)}</span></div>
-        <div class="session-row"><span class="session-label">بازگشت</span><span class="session-val">${fmtDateTime(session.endTime)}</span></div>
         <div class="session-row">
           <span class="session-label">ظرفیت باقی‌مانده</span>
           <span class="session-val ${session.capacity <= 5 ? 'low-capacity' : ''}">${session.capacity} نفر</span>
@@ -485,7 +494,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
     document.getElementById('step2')!.style.display = '';
     buildPassengerForms();
     updateTotal();
-    document.getElementById('step2')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   document.getElementById('backBtn')?.addEventListener('click', () => {
@@ -499,8 +507,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
       <div class="passenger-block" data-index="${index}" data-age-group="${ageGroup}">
         <div class="passenger-title">${label}</div>
         <div class="gender-row">
-          <button type="button" class="gender-btn" data-val="Male">آقا</button>
-          <button type="button" class="gender-btn" data-val="Female">خانم</button>
+          <button type="button" class="gender-btn" data-val="Male">${iconSvg(Mars as unknown as IconNode, 14)} آقا</button>
+          <button type="button" class="gender-btn" data-val="Female">${iconSvg(Venus as unknown as IconNode, 14)} خانم</button>
           <input type="hidden" class="field-gender" />
           <span class="field-error gender-error"></span>
         </div>
@@ -636,12 +644,14 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
 </script>
 
 <style is:global>
-  .back-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: none; color: var(--stone-500); font-size: 0.82rem; cursor: pointer; padding: 0; margin-bottom: 0.5rem; font-family: inherit; }
-  .back-btn:hover { color: var(--stone-800); }
+  .form-actions-row { display: flex; gap: 0.5rem; align-items: stretch; }
+  .form-actions-row .submit-btn { flex: 1; }
+  .back-btn { display: inline-flex; align-items: center; gap: 5px; background: var(--stone-100); border: 1.5px solid var(--stone-200); color: var(--stone-600); font-size: 0.82rem; font-weight: 600; cursor: pointer; padding: 0 1rem; border-radius: 10px; font-family: inherit; white-space: nowrap; transition: background 0.15s; }
+  .back-btn:hover { background: var(--stone-200); }
   .passenger-block { border: 1px solid var(--stone-200); border-radius: 12px; padding: 1rem; margin-bottom: 0.85rem; background: var(--stone-50); }
   .passenger-title { font-size: 0.85rem; font-weight: 700; color: var(--green-700); margin-bottom: 0.85rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--stone-200); }
   .gender-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
-  .gender-btn { padding: 5px 18px; border: 1.5px solid var(--stone-300); border-radius: 20px; background: white; font-size: 0.85rem; font-family: inherit; cursor: pointer; transition: all 0.15s; color: var(--stone-600); }
+  .gender-btn { display: inline-flex; align-items: center; gap: 5px; padding: 5px 16px; border: 1.5px solid var(--stone-300); border-radius: 20px; background: white; font-size: 0.85rem; font-family: inherit; cursor: pointer; transition: all 0.15s; color: var(--stone-600); }
   .gender-btn:hover { border-color: var(--green-400); color: var(--green-700); }
   .gender-btn.selected { background: var(--green-600); border-color: var(--green-600); color: white; }
   .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
@@ -814,10 +824,15 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
   .form-group input { padding: 0.6rem 0.85rem; border: 1.5px solid var(--stone-200); border-radius: 10px; font-size: 0.88rem; color: var(--stone-800); background: var(--stone-50); transition: border-color 0.15s; outline: none; }
   .form-group input:focus { border-color: var(--green-400); background: white; }
 
-  .counter-input { display: flex; align-items: center; border: 1.5px solid var(--stone-200); border-radius: 10px; overflow: hidden; background: var(--stone-50); }
-  .counter-btn { width: 40px; height: 40px; border: none; background: none; font-size: 1.2rem; color: var(--stone-600); font-weight: 600; cursor: pointer; transition: background 0.15s; }
-  .counter-btn:hover { background: var(--stone-100); color: var(--green-700); }
-  .counter-input input { flex: 1; text-align: center; border: none; background: transparent; font-size: 0.95rem; font-weight: 700; padding: 0; }
+  .counter-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .counter-info { display: flex; flex-direction: column; gap: 2px; }
+  .counter-label { font-size: 0.9rem; font-weight: 600; color: var(--stone-800); }
+  .counter-sub { font-size: 0.75rem; color: var(--stone-400); }
+  .counter-ctrl { display: flex; align-items: center; gap: 0.65rem; }
+  .counter-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--stone-300); background: white; font-size: 1.1rem; color: var(--stone-600); cursor: pointer; transition: border-color 0.15s, color 0.15s; display: flex; align-items: center; justify-content: center; font-family: inherit; line-height: 1; }
+  .counter-btn:hover { border-color: var(--green-500); color: var(--green-700); }
+  .counter-ctrl input { width: 2rem; text-align: center; border: none; background: transparent; font-size: 0.95rem; font-weight: 700; color: var(--stone-800); padding: 0; -moz-appearance: textfield; }
+  .counter-ctrl input::-webkit-outer-spin-button, .counter-ctrl input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
   .price-summary { background: var(--stone-50); border: 1px solid var(--stone-100); border-radius: 10px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
   .price-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--stone-600); }
