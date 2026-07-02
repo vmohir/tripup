@@ -428,17 +428,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
         `<ul class="tag-list">${(data.checklists as string[]).map(c => `<li class="tag-item">— ${c}</li>`).join('')}</ul>`);
     }
 
-    const refundRules: any[] = data.refundRules ?? [];
-    _refundRules = refundRules;
-    if (refundRules.length) {
-      mainHtml += block('سیاست کنسلی',
-        `<div class="cancel-info">${refundRules.map(r =>
-          `<div class="cancel-row">
-            <span>تا ${r.daysBefore} روز قبل از سفر</span>
-            <span class="cancel-penalty ${penaltyClass(r.penaltyPercent)}">${r.penaltyPercent}٪</span>
-          </div>`
-        ).join('')}</div>`, 'cancellation');
-    }
+    _refundRules = data.refundRules ?? [];
 
     document.getElementById('tourMain')!.innerHTML = mainHtml;
 
@@ -679,6 +669,9 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
   });
   document.getElementById('cancelModal')?.addEventListener('click', e => {
     if (e.target === e.currentTarget) (e.currentTarget as HTMLElement).style.display = 'none';
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.getElementById('cancelModal')!.style.display = 'none';
   });
 
   // ── Start ─────────────────────────────────────────────────────
