@@ -270,7 +270,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
     const bp = document.getElementById('basePrice');
     const tp = document.getElementById('totalPrice');
     const tp2 = document.getElementById('totalPrice2');
-    if (bp) bp.textContent = formatPrice(livePrice) + (adults > 1 ? ` × ${adults}` : '');
+    if (bp) bp.textContent = formatPrice(livePrice) + (adults > 1 ? ` × ${adults.toLocaleString('fa-IR')}` : '');
     if (tp) tp.textContent = formatPrice(total);
     if (tp2) tp2.textContent = formatPrice(total);
   }
