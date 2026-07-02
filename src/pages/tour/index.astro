@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/astro';
+import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@lucide/astro';
 ---
 
 <Layout title="تریپ‌آپ | تور">
@@ -89,6 +89,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
                 <Shield size={13} strokeWidth={2} />
                 پرداخت از طریق درگاه امن وین‌اوپر
               </p>
+              <button type="button" class="cancel-policy-link" id="cancelPolicyBtn">
+                <Info size={12} strokeWidth={2} />
+                سیاست کنسلی
+              </button>
             </div>
           </div>
 
@@ -133,6 +137,18 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
   <div id="tourError" class="tour-error" style="display:none">
     <p>تور یافت نشد یا در دسترس نیست</p>
     <a href="/">بازگشت به صفحه اصلی</a>
+  </div>
+
+  <div id="cancelModal" class="modal-backdrop" style="display:none">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">سیاست کنسلی</h3>
+        <button type="button" class="modal-close" id="cancelModalClose">
+          <X size={18} strokeWidth={2} />
+        </button>
+      </div>
+      <div id="cancelModalBody" class="modal-body"></div>
+    </div>
   </div>
 
   <Footer />
@@ -240,6 +256,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
   let vehicleId: number | null = null;
   let livePrice = 0;
   let liveChildPrice: number | null = null;
+  let _refundRules: any[] = [];
 
   function totalCost() {
     const adults = parseInt((document.getElementById('adults') as HTMLInputElement).value || '1');
@@ -371,8 +388,9 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
       liveChildPrice = active.childPrice;
       vehicleId = active.vehicles?.[0]?.id ?? null;
       document.getElementById('bkPrice')!.textContent = formatPrice(livePrice);
-      document.getElementById('bkDates')!.innerHTML = iconCal(14) +
-        ` ${dateStart}${dateEnd !== dateStart ? ` تا ${dateEnd}` : ''}`;
+      document.getElementById('bkDates')!.innerHTML =
+        `<div class="bk-date-row">${iconCal(12)} حرکت: ${fmtDateTime(active.startTime)}</div>
+         <div class="bk-date-row">${iconCal(12)} بازگشت: ${fmtDateTime(active.endTime)}</div>`;
     }
 
     // Main content
@@ -411,6 +429,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
     }
 
     const refundRules: any[] = data.refundRules ?? [];
+    _refundRules = refundRules;
     if (refundRules.length) {
       mainHtml += block('سیاست کنسلی',
         `<div class="cancel-info">${refundRules.map(r =>
@@ -639,6 +658,29 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
   function iconBar(): string { return iconSvg(ChartBar); }
   function iconUser(): string { return iconSvg(User); }
 
+  // ── Cancel policy modal ───────────────────────────────────────
+  function cancelModalHtml(): string {
+    if (!_refundRules.length)
+      return '<p class="no-cancel">سیاست کنسلی برای این تور تعریف نشده است.</p>';
+    return `<div class="cancel-info">${_refundRules.map(r =>
+      `<div class="cancel-row">
+        <span>تا ${r.daysBefore} روز قبل از سفر</span>
+        <span class="cancel-penalty ${penaltyClass(r.penaltyPercent)}">${r.penaltyPercent}٪</span>
+      </div>`
+    ).join('')}</div>`;
+  }
+
+  document.getElementById('cancelPolicyBtn')?.addEventListener('click', () => {
+    document.getElementById('cancelModalBody')!.innerHTML = cancelModalHtml();
+    document.getElementById('cancelModal')!.style.display = 'flex';
+  });
+  document.getElementById('cancelModalClose')?.addEventListener('click', () => {
+    document.getElementById('cancelModal')!.style.display = 'none';
+  });
+  document.getElementById('cancelModal')?.addEventListener('click', e => {
+    if (e.target === e.currentTarget) (e.currentTarget as HTMLElement).style.display = 'none';
+  });
+
   // ── Start ─────────────────────────────────────────────────────
   document.addEventListener('astro:page-load', loadTour);
 </script>
@@ -805,7 +847,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
   .from { font-size: 0.8rem; opacity: 0.8; }
   .price { font-size: 1.4rem; font-weight: 800; }
   .per { font-size: 0.8rem; opacity: 0.8; }
-  .booking-dates { display: flex; align-items: center; gap: 5px; font-size: 0.82rem; opacity: 0.85; }
+  .booking-dates { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; opacity: 0.85; margin-top: 0.1rem; }
+  .bk-date-row { display: flex; align-items: center; gap: 5px; }
 
   .booking-form { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
   .form-title { font-size: 1rem; font-weight: 700; color: var(--stone-800); margin-bottom: 0.25rem; }
@@ -843,6 +886,18 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight } from '@lucide/as
   .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .form-note { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; color: var(--stone-400); text-align: center; }
+
+  .cancel-policy-link { background: none; border: none; padding: 0; color: var(--stone-400); font-size: 0.78rem; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s; }
+  .cancel-policy-link:hover { color: var(--stone-600); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; backdrop-filter: blur(3px); }
+  .modal-card { background: white; border-radius: 20px; width: 100%; max-width: 460px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.18); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.5rem; border-bottom: 1px solid var(--stone-100); flex-shrink: 0; }
+  .modal-title { font-size: 1rem; font-weight: 700; color: var(--stone-800); }
+  .modal-close { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; background: var(--stone-100); border: none; border-radius: 8px; color: var(--stone-600); cursor: pointer; transition: background 0.15s; }
+  .modal-close:hover { background: var(--stone-200); }
+  .modal-body { padding: 1.25rem 1.5rem; overflow-y: auto; }
+  .no-cancel { font-size: 0.88rem; color: var(--stone-500); text-align: center; padding: 1rem 0; }
 
   .contact-card { background: var(--green-50); border: 1px solid var(--green-100); border-radius: 16px; padding: 1.25rem; text-align: center; }
   .contact-card h4 { font-size: 0.95rem; font-weight: 700; color: var(--stone-800); margin-bottom: 0.3rem; }
