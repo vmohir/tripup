@@ -128,7 +128,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
 </Layout>
 
 <script>
-  import { MapPin, Calendar, ChartBar, User } from 'lucide';
+  import { MapPin, Calendar, ChartBar, User, Hotel, Compass } from 'lucide';
   import { withImageFallback } from '../../scripts/imageWithFallback';
 
   type IconNode = [string, Record<string, string>][];
@@ -368,11 +368,11 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
     let mainHtml = '';
 
     const infoItems: [string, string, string, string][] = [];
-    if (data.startPlaceText)       infoItems.push(['📍', 'حرکت از',         data.startPlaceText,              '']);
-    if (data.hardshipName)         infoItems.push(['📊', 'سطح دشواری',      data.hardshipName,                data.hardshipDescription ?? '']);
-    if (data.startAge || data.endAge) infoItems.push(['👤', 'رده سنی',      `${data.startAge} تا ${data.endAge} سال`, '']);
-    if ((data.accommodations ?? []).length) infoItems.push(['🏨', 'اسکان',  data.accommodations.join('، '),   '']);
-    if (data.localLeaderFullName)  infoItems.push(['🧭', 'راهنمای محلی',    data.localLeaderFullName,         '']);
+    if (data.startPlaceText)          infoItems.push([iconSvg(MapPin, 18),   'حرکت از',       data.startPlaceText,              '']);
+    if (data.hardshipName)            infoItems.push([iconSvg(ChartBar, 18), 'سطح دشواری',    data.hardshipName,                data.hardshipDescription ?? '']);
+    if (data.startAge || data.endAge) infoItems.push([iconSvg(User, 18),     'رده سنی',       `${data.startAge} تا ${data.endAge} سال`, '']);
+    if ((data.accommodations ?? []).length) infoItems.push([iconSvg(Hotel, 18), 'اسکان',      data.accommodations.join('، '),   '']);
+    if (data.localLeaderFullName)     infoItems.push([iconSvg(Compass, 18),  'راهنمای محلی',  data.localLeaderFullName,         '']);
 
     if (infoItems.length) {
       mainHtml += `<div class="info-grid">${infoItems.map(([icon, label, val, sub]) =>
@@ -763,7 +763,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight } from '@lucide/astro';
   .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
   @media (min-width: 640px) { .info-grid { grid-template-columns: repeat(3, 1fr); } }
   .info-card { display: flex; align-items: center; gap: 0.75rem; background: white; border: 1px solid var(--stone-200); border-radius: 12px; padding: 0.85rem 1rem; }
-  .info-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .info-icon { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--green-50); border-radius: 10px; color: var(--green-700); }
   .info-label { font-size: 0.72rem; color: var(--stone-400); margin-bottom: 2px; }
   .info-value { font-size: 0.85rem; font-weight: 600; color: var(--stone-800); }
   .info-sub { font-size: 0.72rem; color: var(--stone-400); margin-top: 2px; }
