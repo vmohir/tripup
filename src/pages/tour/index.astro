@@ -75,12 +75,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
                 </div>
               </div>
               <div class="price-summary">
-                <div class="price-row">
-                  <span>قیمت پایه (۱ نفر)</span>
-                  <span id="basePrice">—</span>
-                </div>
                 <div class="price-total">
-                  <span>جمع کل</span>
+                  <span id="totalLabel">جمع کل</span>
                   <span id="totalPrice">—</span>
                 </div>
               </div>
@@ -102,7 +98,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
               <div id="passengersContainer"></div>
               <div class="price-summary" style="margin-top:0.5rem">
                 <div class="price-total">
-                  <span>جمع کل</span>
+                  <span id="totalLabel2">جمع کل</span>
                   <span id="totalPrice2">—</span>
                 </div>
               </div>
@@ -266,12 +262,16 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
   }
 
   function updateTotal() {
-    const { adults, total } = totalCost();
-    const bp = document.getElementById('basePrice');
-    const tp = document.getElementById('totalPrice');
+    const { adults, children, total } = totalCost();
+    const count = (adults + children).toLocaleString('fa-IR');
+    const label = `جمع کل (${count} نفر)`;
+    const tl  = document.getElementById('totalLabel');
+    const tl2 = document.getElementById('totalLabel2');
+    const tp  = document.getElementById('totalPrice');
     const tp2 = document.getElementById('totalPrice2');
-    if (bp) bp.textContent = formatPrice(livePrice) + (adults > 1 ? ` × ${adults.toLocaleString('fa-IR')}` : '');
-    if (tp) tp.textContent = formatPrice(total);
+    if (tl)  tl.textContent  = label;
+    if (tl2) tl2.textContent = label;
+    if (tp)  tp.textContent  = formatPrice(total);
     if (tp2) tp2.textContent = formatPrice(total);
   }
 
