@@ -8,6 +8,29 @@ const TOURS_EVICT = 20;
 
 let inFlight: Promise<any> | null = null;
 
+// Clears all tripup_* cache keys except the booking form (user-entered data).
+// Called as a last resort when localStorage is full.
+export function clearTourCaches() {
+  try {
+    const toRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('tripup_') && key !== 'tripup_booking_v1') toRemove.push(key);
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+  } catch {}
+}
+
+// Writes to localStorage, clearing tour caches and retrying once on quota error.
+function safeWrite(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    clearTourCaches();
+    try { localStorage.setItem(key, value); } catch {}
+  }
+}
+
 function readToursMap(): Record<string, any> {
   try { return JSON.parse(localStorage.getItem(TOURS_MAP_KEY) || '{}'); } catch { return {}; }
 }
@@ -18,7 +41,7 @@ function writeToursMap(map: Record<string, any>) {
     entries.sort((a, b) => (a._cachedAt ?? 0) - (b._cachedAt ?? 0));
     for (const t of entries.slice(0, TOURS_EVICT)) delete map[String(t.id)];
   }
-  try { localStorage.setItem(TOURS_MAP_KEY, JSON.stringify(map)); } catch {}
+  safeWrite(TOURS_MAP_KEY, JSON.stringify(map));
 }
 
 export function getQuickTour(id: number): any | null {
@@ -59,10 +82,8 @@ export async function getSiteData(): Promise<any> {
   inFlight = fetch(API_URL)
     .then(r => r.json())
     .then(data => {
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ data, ts: Date.now() }));
-        upsertQuickTours(data?.saleWebsite?.futureTours ?? []);
-      } catch {}
+      safeWrite(CACHE_KEY, JSON.stringify({ data, ts: Date.now() }));
+      upsertQuickTours(data?.saleWebsite?.futureTours ?? []);
       inFlight = null;
       return data;
     })
