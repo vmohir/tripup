@@ -454,7 +454,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
       const outgoing = slides[slideIdx];
       const incoming = slides[nextIdx];
       // RTL: next = slide comes from left; prev = slide comes from right (default)
-      const fromLeft = dir === 'next';
+      const fromLeft = dir === 'prev';
       incoming.classList.add('instant');
       incoming.classList.toggle('from-left', fromLeft);
       incoming.classList.remove('leaving', 'active');
