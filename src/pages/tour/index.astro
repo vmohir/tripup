@@ -50,12 +50,12 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
             </div>
           </div>
 
-          <div id="step1">
+          <div id="step1" style="position:relative">
+            <div class="form-loading-overlay" id="formLoadingOverlay">
+              <span class="bk-cap-spin"><Loader2 size={28} strokeWidth={2} /></span>
+            </div>
             <div class="booking-form">
               <h3 class="form-title">ثبت‌نام در تور</h3>
-              <div class="session-status" id="sessionStatus">
-                <div class="session-loading">در حال بارگذاری اطلاعات...</div>
-              </div>
               <div class="counter-row">
                 <div class="counter-info">
                   <div class="counter-label">بزرگسال</div>
@@ -518,23 +518,25 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
 
   // ── Session status (booking card) ────────────────────────────
   function loadSession(data: any) {
-    const statusEl = document.getElementById('sessionStatus')!;
-    const nextBtn  = document.getElementById('nextBtn') as HTMLButtonElement;
+    const overlay = document.getElementById('formLoadingOverlay') as HTMLElement;
+    const nextBtn = document.getElementById('nextBtn') as HTMLButtonElement;
 
     const active = (data.sessions || []).filter((s: any) => s.status === 'ActiveRegistration' && !s.isFinished);
 
     if (!active.length) {
-      statusEl.innerHTML = '<div class="session-closed">ظرفیت این تور تکمیل شده است</div>';
+      overlay.style.display = 'none';
+      document.getElementById('step1')!.innerHTML = '<div class="sold-out-msg">ظرفیت این تور تکمیل شده است</div>';
       return;
     }
 
+    overlay.style.display = 'none';
+
     const session = active[0];
-    sessionId    = session.id;
-    livePrice    = session.price;
-    vehicleId    = session.vehicles?.[0]?.id ?? null;
+    sessionId = session.id;
+    livePrice = session.price;
+    vehicleId = session.vehicles?.[0]?.id ?? null;
 
     const capFa = session.capacity.toLocaleString('fa-IR');
-    statusEl.innerHTML = '';
 
     const bkCap = document.getElementById('bkCapacity') as HTMLElement | null;
     if (bkCap) {
@@ -901,10 +903,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
 
   .booking-form { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
   .form-title { font-size: 1rem; font-weight: 700; color: var(--stone-800); margin-bottom: 0.25rem; }
-  .session-loading { font-size: 0.82rem; color: var(--stone-400); text-align: center; padding: 0.5rem; }
-  .session-error { font-size: 0.82rem; color: #dc2626; text-align: center; padding: 0.5rem; }
-  .session-closed { font-size: 0.88rem; color: #dc2626; font-weight: 600; text-align: center; padding: 0.75rem; background: #fee2e2; border-radius: 10px; }
-  .session-info { background: var(--green-50); border: 1px solid var(--green-100); border-radius: 10px; padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-loading-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; z-index: 10; border-radius: 0 0 20px 20px; backdrop-filter: blur(2px); }
+  .sold-out-msg { font-size: 0.9rem; color: #dc2626; font-weight: 600; text-align: center; padding: 2rem 1.5rem; background: #fee2e2; }
   .session-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; }
   .session-label { color: var(--stone-500); }
   .session-val { font-weight: 600; color: var(--stone-800); }
