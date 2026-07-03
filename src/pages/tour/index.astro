@@ -70,18 +70,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
                   <button type="button" class="counter-btn" id="incAdults">+</button>
                 </div>
               </div>
-              <div class="counter-row">
-                <div class="counter-info">
-                  <div class="counter-label">کودک</div>
-                  <div class="counter-sub" id="childAgeSub">زیر ۱۲ سال</div>
-                </div>
-                <div class="counter-ctrl">
-                  <button type="button" class="counter-btn" id="decChildren">−</button>
-                  <input type="number" id="children" value="0" min="0" max="5" style="display:none" />
-                  <span class="counter-display" id="childrenDisplay">۰</span>
-                  <button type="button" class="counter-btn" id="incChildren">+</button>
-                </div>
-              </div>
               <div class="price-summary">
                 <div class="price-total">
                   <span id="totalLabel">جمع کل</span>
@@ -259,19 +247,16 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
   let sessionId: number | null = null;
   let vehicleId: number | null = null;
   let livePrice = 0;
-  let liveChildPrice: number | null = null;
   let _refundRules: any[] = [];
 
   function totalCost() {
     const adults = parseInt((document.getElementById('adults') as HTMLInputElement).value || '1');
-    const children = parseInt((document.getElementById('children') as HTMLInputElement).value || '0');
-    const childCost = liveChildPrice != null ? liveChildPrice : Math.round(livePrice * 0.5);
-    return { adults, children, total: livePrice * adults + childCost * children };
+    return { adults, total: livePrice * adults };
   }
 
   function updateTotal() {
-    const { adults, children, total } = totalCost();
-    const count = (adults + children).toLocaleString('fa-IR');
+    const { adults, total } = totalCost();
+    const count = adults.toLocaleString('fa-IR');
     const label = `جمع کل (${count} نفر)`;
     const tl  = document.getElementById('totalLabel');
     const tl2 = document.getElementById('totalLabel2');
@@ -299,7 +284,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
   }
 
   makeCounter('decAdults', 'incAdults', 'adults', 1, 10);
-  makeCounter('decChildren', 'incChildren', 'children', 0, 5);
 
   // Restore counts from previous session
   (() => {
@@ -309,12 +293,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
       el.value = String(s.adults);
       const d = document.getElementById('adultsDisplay');
       if (d) d.textContent = Number(s.adults).toLocaleString('fa-IR');
-    }
-    if (s.children) {
-      const el = document.getElementById('children') as HTMLInputElement;
-      el.value = String(s.children);
-      const d = document.getElementById('childrenDisplay');
-      if (d) d.textContent = Number(s.children).toLocaleString('fa-IR');
     }
     updateTotal();
   })();
@@ -456,12 +434,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
     const adultSub = document.getElementById('adultAgeSub');
     const childSub = document.getElementById('childAgeSub');
     if (adultSub && data.endAge) adultSub.textContent = `تا ${Number(data.endAge).toLocaleString('fa-IR')} سال`;
-    if (childSub && data.startAge) childSub.textContent = `از ${Number(data.startAge).toLocaleString('fa-IR')} سال`;
 
     // Booking header (price/dates shown from cache too — only capacity is withheld)
     if (active) {
       livePrice = active.price;
-      liveChildPrice = active.childPrice;
       vehicleId = active.vehicles?.[0]?.id ?? null;
       document.getElementById('bkPrice')!.textContent = formatPrice(livePrice);
       document.getElementById('bkDates')!.innerHTML =
@@ -557,7 +533,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
     const session = active[0];
     sessionId    = session.id;
     livePrice    = session.price;
-    liveChildPrice = session.childPrice;
     vehicleId    = session.vehicles?.[0]?.id ?? null;
 
     const capFa = session.capacity.toLocaleString('fa-IR');
@@ -628,12 +603,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
   }
 
   function buildPassengerForms() {
-    const adults   = parseInt((document.getElementById('adults')   as HTMLInputElement).value || '1');
-    const children = parseInt((document.getElementById('children') as HTMLInputElement).value || '0');
+    const adults = parseInt((document.getElementById('adults') as HTMLInputElement).value || '1');
     const container = document.getElementById('passengersContainer')!;
     let html = '';
-    for (let i = 0; i < adults;   i++) html += passengerHTML(i,          `مسافر بزرگسال شماره ${i + 1}`, 'Adult');
-    for (let i = 0; i < children; i++) html += passengerHTML(adults + i, `مسافر کودک شماره ${i + 1}`,    'Child');
+    for (let i = 0; i < adults; i++) html += passengerHTML(i, `مسافر شماره ${i + 1}`, 'Adult');
     container.innerHTML = html;
 
     container.querySelectorAll('.passenger-block').forEach(block => {
