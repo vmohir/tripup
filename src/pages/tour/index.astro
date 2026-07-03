@@ -259,11 +259,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
   // Run on each subsequent navigation (module already loaded)
   document.addEventListener('astro:after-swap', tryPrePopulate);
 
-  const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-
-  function imgUrl(url: string, w: number): string {
-    if (IS_LOCAL || !url) return url || '';
-    return `/.netlify/images?url=${encodeURIComponent(url)}&w=${w}&q=80&fit=cover&fm=webp`;
+  function imgUrl(url: string, _w?: number): string {
+    return url || '';
   }
 
   function formatDate(iso: string): string {
