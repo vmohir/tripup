@@ -289,17 +289,76 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
     document.getElementById(decId)?.addEventListener('click', () => {
       const el = document.getElementById(inputId) as HTMLInputElement;
       const v = parseInt(el.value);
-      if (v > min) { el.value = String(v - 1); sync(v - 1); updateTotal(); }
+      if (v > min) { el.value = String(v - 1); sync(v - 1); updateTotal(); saveBookingStore({ [inputId]: v - 1 }); }
     });
     document.getElementById(incId)?.addEventListener('click', () => {
       const el = document.getElementById(inputId) as HTMLInputElement;
       const v = parseInt(el.value);
-      if (v < max) { el.value = String(v + 1); sync(v + 1); updateTotal(); }
+      if (v < max) { el.value = String(v + 1); sync(v + 1); updateTotal(); saveBookingStore({ [inputId]: v + 1 }); }
     });
   }
 
   makeCounter('decAdults', 'incAdults', 'adults', 1, 10);
   makeCounter('decChildren', 'incChildren', 'children', 0, 5);
+
+  // Restore counts from previous session
+  (() => {
+    const s = getBookingStore();
+    if (s.adults) {
+      const el = document.getElementById('adults') as HTMLInputElement;
+      el.value = String(s.adults);
+      const d = document.getElementById('adultsDisplay');
+      if (d) d.textContent = Number(s.adults).toLocaleString('fa-IR');
+    }
+    if (s.children) {
+      const el = document.getElementById('children') as HTMLInputElement;
+      el.value = String(s.children);
+      const d = document.getElementById('childrenDisplay');
+      if (d) d.textContent = Number(s.children).toLocaleString('fa-IR');
+    }
+    updateTotal();
+  })();
+
+  // ── Booking persistence ───────────────────────────────────────
+  const BOOKING_STORE = 'tripup_booking_v1';
+
+  function getBookingStore(): any {
+    try { return JSON.parse(localStorage.getItem(BOOKING_STORE) || '{}'); } catch { return {}; }
+  }
+  function saveBookingStore(patch: Record<string, any>) {
+    try { localStorage.setItem(BOOKING_STORE, JSON.stringify({ ...getBookingStore(), ...patch })); } catch {}
+  }
+
+  function savePassengers() {
+    const passengers: any[] = [];
+    document.querySelectorAll('.passenger-block').forEach(block => {
+      passengers.push({
+        firstName:  (block.querySelector('.field-firstName')  as HTMLInputElement)?.value ?? '',
+        lastName:   (block.querySelector('.field-lastName')   as HTMLInputElement)?.value ?? '',
+        nationalId: (block.querySelector('.field-nationalId') as HTMLInputElement)?.value ?? '',
+        mobile:     (block.querySelector('.field-mobile')     as HTMLInputElement)?.value ?? '',
+        gender:     (block.querySelector('.field-gender')     as HTMLInputElement)?.value ?? '',
+      });
+    });
+    saveBookingStore({ passengers });
+  }
+
+  function restorePassengers() {
+    const stored: any[] = getBookingStore().passengers ?? [];
+    document.querySelectorAll<HTMLElement>('.passenger-block').forEach((block, i) => {
+      const p = stored[i];
+      if (!p) return;
+      (block.querySelector('.field-firstName')  as HTMLInputElement).value = p.firstName  ?? '';
+      (block.querySelector('.field-lastName')   as HTMLInputElement).value = p.lastName   ?? '';
+      (block.querySelector('.field-nationalId') as HTMLInputElement).value = p.nationalId ?? '';
+      (block.querySelector('.field-mobile')     as HTMLInputElement).value = p.mobile     ?? '';
+      if (p.gender) {
+        (block.querySelector('.field-gender') as HTMLInputElement).value = p.gender;
+        block.querySelectorAll('.gender-btn').forEach(btn =>
+          btn.classList.toggle('selected', (btn as HTMLElement).dataset.val === p.gender));
+      }
+    });
+  }
 
   // ── Tour detail cache (stale-while-revalidate) ───────────────
   const TOUR_CACHE_PREFIX = 'tripup_tour_v1_';
@@ -497,13 +556,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
     vehicleId    = session.vehicles?.[0]?.id ?? null;
 
     const capFa = session.capacity.toLocaleString('fa-IR');
-    statusEl.innerHTML = `
-      <div class="session-info">
-        <div class="session-row">
-          <span class="session-label">ظرفیت باقی‌مانده</span>
-          <span class="session-val ${session.capacity <= 5 ? 'low-capacity' : ''}">${capFa} نفر</span>
-        </div>
-      </div>`;
+    statusEl.innerHTML = '';
 
     const bkCap = document.getElementById('bkCapacity') as HTMLElement | null;
     const bkCapText = document.getElementById('bkCapacityText');
@@ -585,9 +638,13 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
           btn.classList.add('selected');
           (block.querySelector('.field-gender') as HTMLInputElement).value = (btn as HTMLElement).dataset.val!;
           (block.querySelector('.gender-error') as HTMLElement).textContent = '';
+          savePassengers();
         });
       });
     });
+
+    restorePassengers();
+    container.querySelectorAll('input').forEach(inp => inp.addEventListener('input', savePassengers));
   }
 
   // ── Submit ────────────────────────────────────────────────────
@@ -809,8 +866,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
 
   .hero-bottom-left { position: absolute; bottom: 2rem; left: 2rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
   .hero-slide-nav { display: flex; gap: 0.4rem; }
-  .bk-capacity { display: flex; align-items: center; gap: 5px; margin-top: 0.55rem; font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.9); background: rgba(0,0,0,0.18); border-radius: 6px; padding: 4px 9px; width: fit-content; }
-  .bk-capacity.low-cap { background: rgba(185,28,28,0.35); }
+  .bk-capacity { position: absolute; bottom: 0.9rem; left: 1.5rem; display: flex; align-items: center; gap: 5px; font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .bk-capacity.low-cap { color: #fca5a5; }
   .hero-slide-btn {
     width: 38px; height: 38px;
     display: flex; align-items: center; justify-content: center;
@@ -858,7 +915,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
   .tour-sidebar { display: flex; flex-direction: column; gap: 1rem; }
 
   .booking-card { background: white; border: 1px solid var(--stone-200); border-radius: 20px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
-  .booking-header { background: linear-gradient(135deg, var(--green-700), var(--green-600)); padding: 1.25rem 1.5rem; color: white; }
+  .booking-header { background: linear-gradient(135deg, var(--green-700), var(--green-600)); padding: 1.25rem 1.5rem 2.5rem; color: white; position: relative; }
   .booking-price { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.4rem; }
   .from { font-size: 0.8rem; opacity: 0.8; }
   .price { font-size: 1.4rem; font-weight: 800; }
