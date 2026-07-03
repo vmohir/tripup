@@ -2,6 +2,10 @@
 
 Persian RTL tour website built with Astro 7 (static), replicating tripup.winoper.com.
 
+## Workflow
+
+**Always commit and push after every code change.** No exceptions — every task ends with a `git commit` + `git push`.
+
 ## Stack
 
 - **Astro 7** with `output: 'static'` — no server, no adapter
