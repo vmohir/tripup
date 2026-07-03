@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@lucide/astro';
+import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } from '@lucide/astro';
 ---
 
 <Layout title="تریپ‌آپ | تور">
@@ -21,13 +21,19 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
         <h1 class="hero-title" id="heroTitle"></h1>
         <div class="hero-meta" id="heroMeta"></div>
       </div>
-      <div class="hero-slide-nav" id="heroSlideNav" style="display:none">
-        <button class="hero-slide-btn" id="heroPrevBtn" aria-label="قبلی">
-          <ChevronLeft size={20} strokeWidth={2.5} />
-        </button>
-        <button class="hero-slide-btn" id="heroNextBtn" aria-label="بعدی">
-          <ChevronRight size={20} strokeWidth={2.5} />
-        </button>
+      <div class="hero-bottom-left">
+        <div class="hero-capacity" id="heroCapacity" style="display:none">
+          <Users size={14} strokeWidth={2} />
+          <span id="heroCapacityText"></span>
+        </div>
+        <div class="hero-slide-nav" id="heroSlideNav" style="display:none">
+          <button class="hero-slide-btn" id="heroPrevBtn" aria-label="قبلی">
+            <ChevronLeft size={20} strokeWidth={2.5} />
+          </button>
+          <button class="hero-slide-btn" id="heroNextBtn" aria-label="بعدی">
+            <ChevronRight size={20} strokeWidth={2.5} />
+          </button>
+        </div>
       </div>
     </section>
 
@@ -59,7 +65,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
                 </div>
                 <div class="counter-ctrl">
                   <button type="button" class="counter-btn" id="decAdults">−</button>
-                  <input type="number" id="adults" value="1" min="1" max="10" readonly />
+                  <input type="number" id="adults" value="1" min="1" max="10" style="display:none" />
+                  <span class="counter-display" id="adultsDisplay">۱</span>
                   <button type="button" class="counter-btn" id="incAdults">+</button>
                 </div>
               </div>
@@ -70,7 +77,8 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
                 </div>
                 <div class="counter-ctrl">
                   <button type="button" class="counter-btn" id="decChildren">−</button>
-                  <input type="number" id="children" value="0" min="0" max="5" readonly />
+                  <input type="number" id="children" value="0" min="0" max="5" style="display:none" />
+                  <span class="counter-display" id="childrenDisplay">۰</span>
                   <button type="button" class="counter-btn" id="incChildren">+</button>
                 </div>
               </div>
@@ -276,13 +284,17 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
   }
 
   function makeCounter(decId: string, incId: string, inputId: string, min: number, max: number) {
+    const disp = () => (document.getElementById(inputId + 'Display') as HTMLElement | null);
+    const sync = (v: number) => { const d = disp(); if (d) d.textContent = v.toLocaleString('fa-IR'); };
     document.getElementById(decId)?.addEventListener('click', () => {
       const el = document.getElementById(inputId) as HTMLInputElement;
-      if (parseInt(el.value) > min) { el.value = String(parseInt(el.value) - 1); updateTotal(); }
+      const v = parseInt(el.value);
+      if (v > min) { el.value = String(v - 1); sync(v - 1); updateTotal(); }
     });
     document.getElementById(incId)?.addEventListener('click', () => {
       const el = document.getElementById(inputId) as HTMLInputElement;
-      if (parseInt(el.value) < max) { el.value = String(parseInt(el.value) + 1); updateTotal(); }
+      const v = parseInt(el.value);
+      if (v < max) { el.value = String(v + 1); sync(v + 1); updateTotal(); }
     });
   }
 
@@ -376,7 +388,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
 
     // Hero meta
     let metaHtml = '';
-    if (data.startCityName) metaHtml += metaItem(iconPin(), data.startCityName);
+    if (data.startCityName) metaHtml += metaItem(iconPin(), 'حرکت از ' + data.startCityName);
     if (dateStart) metaHtml += metaItem(iconCal(), dateStart + (dateEnd !== dateStart ? ` تا ${dateEnd}` : ''));
     if (data.hardshipName) metaHtml += metaItem(iconBar(), data.hardshipName);
     if (data.startAge || data.endAge) metaHtml += metaItem(iconUser(), `${data.startAge} تا ${data.endAge} سال`);
@@ -397,7 +409,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
     let mainHtml = '';
 
     const infoItems: [string, string, string, string][] = [];
-    if (data.startPlaceText)          infoItems.push([iconSvg(MapPin, 18),   'حرکت از',       data.startPlaceText,              '']);
     if (data.hardshipName)            infoItems.push([iconSvg(ChartBar, 18), 'سطح دشواری',    data.hardshipName,                data.hardshipDescription ?? '']);
     if (data.startAge || data.endAge) infoItems.push([iconSvg(User, 18),     'رده سنی',       `${data.startAge} تا ${data.endAge} سال`, '']);
     if ((data.accommodations ?? []).length) infoItems.push([iconSvg(Hotel, 18), 'اسکان',      data.accommodations.join('، '),   '']);
@@ -485,13 +496,23 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
     liveChildPrice = session.childPrice;
     vehicleId    = session.vehicles?.[0]?.id ?? null;
 
+    const capFa = session.capacity.toLocaleString('fa-IR');
     statusEl.innerHTML = `
       <div class="session-info">
         <div class="session-row">
           <span class="session-label">ظرفیت باقی‌مانده</span>
-          <span class="session-val ${session.capacity <= 5 ? 'low-capacity' : ''}">${session.capacity} نفر</span>
+          <span class="session-val ${session.capacity <= 5 ? 'low-capacity' : ''}">${capFa} نفر</span>
         </div>
       </div>`;
+
+    const heroCap = document.getElementById('heroCapacity') as HTMLElement | null;
+    const heroCapText = document.getElementById('heroCapacityText');
+    if (heroCap && heroCapText) {
+      heroCapText.textContent = capFa + ' جای خالی';
+      heroCap.style.display = 'flex';
+      if (session.capacity <= 5) heroCap.classList.add('low-cap');
+      else heroCap.classList.remove('low-cap');
+    }
 
     nextBtn.disabled = false;
     updateTotal();
@@ -786,7 +807,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
   .hero-slide.leaving { transform: translateY(0); z-index: 1; transition: none; }
   .hero-slide.instant { transition: none !important; }
 
-  .hero-slide-nav { position: absolute; bottom: 2rem; left: 2rem; display: flex; gap: 0.4rem; z-index: 5; }
+  .hero-bottom-left { position: absolute; bottom: 2rem; left: 2rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  .hero-capacity { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 5px 10px; color: rgba(255,255,255,0.9); font-size: 0.8rem; font-weight: 600; }
+  .hero-capacity.low-cap { background: rgba(185,28,28,0.5); border-color: rgba(254,202,202,0.3); }
+  .hero-slide-nav { display: flex; gap: 0.4rem; }
   .hero-slide-btn {
     width: 38px; height: 38px;
     display: flex; align-items: center; justify-content: center;
@@ -866,12 +890,12 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X } from '@
   .counter-ctrl { display: flex; align-items: center; gap: 0.65rem; }
   .counter-btn { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--stone-300); background: white; font-size: 1.1rem; color: var(--stone-600); cursor: pointer; transition: border-color 0.15s, color 0.15s; display: flex; align-items: center; justify-content: center; font-family: inherit; line-height: 1; }
   .counter-btn:hover { border-color: var(--green-500); color: var(--green-700); }
-  .counter-ctrl input { width: 2rem; text-align: center; border: none; background: transparent; font-size: 0.95rem; font-weight: 700; color: var(--stone-800); padding: 0; -moz-appearance: textfield; }
-  .counter-ctrl input::-webkit-outer-spin-button, .counter-ctrl input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .counter-ctrl input { display: none; }
+  .counter-display { width: 2rem; text-align: center; font-size: 0.95rem; font-weight: 700; color: var(--stone-800); }
 
   .price-summary { background: var(--stone-50); border: 1px solid var(--stone-100); border-radius: 10px; padding: 0.85rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
   .price-row { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--stone-600); }
-  .price-total { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 700; color: var(--green-700); padding-top: 0.5rem; border-top: 1px dashed var(--stone-200); }
+  .price-total { display: flex; justify-content: space-between; font-size: 0.95rem; font-weight: 700; color: var(--green-700); }
 
   .submit-btn { width: 100%; padding: 0.85rem; background: linear-gradient(135deg, var(--green-600), var(--green-500)); color: white; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 16px rgba(217, 119, 6, 0.3); }
   .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217, 119, 6, 0.4); }
