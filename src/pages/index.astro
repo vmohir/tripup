@@ -276,10 +276,11 @@ import { Phone } from '@lucide/astro';
 
   // ── Filter ────────────────────────────────────────────────────
 
-  function applyFilter(style: string) {
+  function applyFilter(style: string, scroll = false) {
     document.querySelectorAll<HTMLElement>('.tour-item').forEach(item => {
       item.style.display = (!style || item.dataset.style === style) ? '' : 'none';
     });
+    if (scroll) document.getElementById('tours')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   // ── Init ──────────────────────────────────────────────────────
@@ -408,7 +409,7 @@ import { Phone } from '@lucide/astro';
       buildHero(featured.length ? featured : tours.slice(0, 5));
       buildGrid(tours);
       const param = new URLSearchParams(location.search).get('category') ?? '';
-      if (param) applyFilter(param);
+      if (param) applyFilter(param, true);
     } catch {
       const grid = document.getElementById('toursGrid');
       if (grid) grid.innerHTML = '<p class="no-tours">خطا در بارگذاری. لطفاً صفحه را رفرش کنید.</p>';
