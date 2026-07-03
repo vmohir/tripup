@@ -22,10 +22,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
         <div class="hero-meta" id="heroMeta"></div>
       </div>
       <div class="hero-bottom-left">
-        <div class="hero-capacity" id="heroCapacity" style="display:none">
-          <Users size={14} strokeWidth={2} />
-          <span id="heroCapacityText"></span>
-        </div>
         <div class="hero-slide-nav" id="heroSlideNav" style="display:none">
           <button class="hero-slide-btn" id="heroPrevBtn" aria-label="قبلی">
             <ChevronLeft size={20} strokeWidth={2.5} />
@@ -50,6 +46,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
               <span class="per">نفر</span>
             </div>
             <div class="booking-dates" id="bkDates"></div>
+            <div class="bk-capacity" id="bkCapacity" style="display:none">
+              <Users size={13} strokeWidth={2} />
+              <span id="bkCapacityText"></span>
+            </div>
           </div>
 
           <div id="step1">
@@ -505,13 +505,13 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
         </div>
       </div>`;
 
-    const heroCap = document.getElementById('heroCapacity') as HTMLElement | null;
-    const heroCapText = document.getElementById('heroCapacityText');
-    if (heroCap && heroCapText) {
-      heroCapText.textContent = capFa + ' جای خالی';
-      heroCap.style.display = 'flex';
-      if (session.capacity <= 5) heroCap.classList.add('low-cap');
-      else heroCap.classList.remove('low-cap');
+    const bkCap = document.getElementById('bkCapacity') as HTMLElement | null;
+    const bkCapText = document.getElementById('bkCapacityText');
+    if (bkCap && bkCapText) {
+      bkCapText.textContent = capFa + ' جای خالی';
+      bkCap.style.display = 'flex';
+      if (session.capacity <= 5) bkCap.classList.add('low-cap');
+      else bkCap.classList.remove('low-cap');
     }
 
     nextBtn.disabled = false;
@@ -808,9 +808,9 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
   .hero-slide.instant { transition: none !important; }
 
   .hero-bottom-left { position: absolute; bottom: 2rem; left: 2rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
-  .hero-capacity { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; padding: 5px 10px; color: rgba(255,255,255,0.9); font-size: 0.8rem; font-weight: 600; }
-  .hero-capacity.low-cap { background: rgba(185,28,28,0.5); border-color: rgba(254,202,202,0.3); }
   .hero-slide-nav { display: flex; gap: 0.4rem; }
+  .bk-capacity { display: flex; align-items: center; gap: 5px; margin-top: 0.55rem; font-size: 0.78rem; font-weight: 600; color: rgba(255,255,255,0.9); background: rgba(0,0,0,0.18); border-radius: 6px; padding: 4px 9px; width: fit-content; }
+  .bk-capacity.low-cap { background: rgba(185,28,28,0.35); }
   .hero-slide-btn {
     width: 38px; height: 38px;
     display: flex; align-items: center; justify-content: center;
