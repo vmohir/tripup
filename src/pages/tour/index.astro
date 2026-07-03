@@ -146,6 +146,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
 <script>
   import { MapPin, Calendar, ChartBar, User, Hotel, Compass, Mars, Venus, Users as UsersIcon } from 'lucide';
   import { withImageFallback } from '../../scripts/imageWithFallback';
+  import { getQuickTour, upsertQuickTour } from '../../scripts/siteApi';
 
   type IconNode = [string, Record<string, string>][];
   function iconSvg(icon: IconNode, size = 16): string {
@@ -172,12 +173,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
   }
 
   // ── Quick pre-population from home-screen list cache (localStorage) ──
-  const QUICK_KEY = 'tripup_quick_v1_';
-
-  function getQuickTour(id: number): any | null {
-    try { return JSON.parse(localStorage.getItem(QUICK_KEY + id) || 'null'); } catch { return null; }
-  }
-
   // Fills hero + booking card from the lightweight list-data stored by the home page.
   // Runs synchronously at the top of loadTour so content appears before any fetch.
   function prePopulateFromQuick(t: any) {
@@ -575,6 +570,23 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
 
     setTourCache(tourId, data);
     renderTour(data, { liveSession: true });
+
+    // Write a home-screen-shaped entry so future quick-loads work even without a home visit
+    const sessions: any[] = data.sessions ?? [];
+    const active = sessions.find((s: any) => s.status === 'ActiveRegistration' && !s.isFinished) ?? sessions[0];
+    upsertQuickTour({
+      id:                data.id,
+      title:             data.title,
+      photo:             data.photos?.[0],
+      cityName:          data.startCityName,
+      style:             data.styleName,
+      styleId:           data.styleId,
+      price:             active?.price,
+      start:             active?.startTime,
+      end:               active?.endTime,
+      remainingCapacity: active?.capacity,
+      tags:              data.tags,
+    });
   }
 
   // ── Session status (booking card) ────────────────────────────
