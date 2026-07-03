@@ -61,7 +61,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
               <div class="counter-row">
                 <div class="counter-info">
                   <div class="counter-label">بزرگسال</div>
-                  <div class="counter-sub">۱۳ سال به بالا</div>
+                  <div class="counter-sub" id="adultAgeSub">۱۳ سال به بالا</div>
                 </div>
                 <div class="counter-ctrl">
                   <button type="button" class="counter-btn" id="decAdults">−</button>
@@ -73,7 +73,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
               <div class="counter-row">
                 <div class="counter-info">
                   <div class="counter-label">کودک</div>
-                  <div class="counter-sub">زیر ۱۲ سال</div>
+                  <div class="counter-sub" id="childAgeSub">زیر ۱۲ سال</div>
                 </div>
                 <div class="counter-ctrl">
                   <button type="button" class="counter-btn" id="decChildren">−</button>
@@ -452,6 +452,11 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users } 
     if (data.hardshipName) metaHtml += metaItem(iconBar(), data.hardshipName);
     if (data.startAge || data.endAge) metaHtml += metaItem(iconUser(), `${data.startAge} تا ${data.endAge} سال`);
     document.getElementById('heroMeta')!.innerHTML = metaHtml;
+
+    const adultSub = document.getElementById('adultAgeSub');
+    const childSub = document.getElementById('childAgeSub');
+    if (adultSub && data.endAge) adultSub.textContent = `تا ${Number(data.endAge).toLocaleString('fa-IR')} سال`;
+    if (childSub && data.startAge) childSub.textContent = `از ${Number(data.startAge).toLocaleString('fa-IR')} سال`;
 
     // Booking header (price/dates shown from cache too — only capacity is withheld)
     if (active) {
