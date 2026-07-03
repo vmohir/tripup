@@ -455,17 +455,22 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
       const incoming = slides[nextIdx];
       // RTL: next = slide comes from left; prev = slide comes from right (default)
       const fromLeft = dir === 'prev';
+      // Position incoming off-screen instantly
       incoming.classList.add('instant');
       incoming.classList.toggle('from-left', fromLeft);
-      incoming.classList.remove('leaving', 'active');
-      incoming.offsetWidth; // force reflow so initial position is applied before transition
+      incoming.classList.remove('leaving', 'to-left', 'to-right', 'active');
+      incoming.offsetWidth; // force reflow
       incoming.classList.remove('instant');
+      // Animate outgoing out in the same direction incoming came from
       outgoing.classList.remove('active');
       outgoing.classList.add('leaving');
+      outgoing.classList.toggle('to-left', !fromLeft);
+      outgoing.classList.toggle('to-right', fromLeft);
+      // Animate incoming in
       incoming.classList.add('active');
       slideIdx = nextIdx;
       setTimeout(() => {
-        outgoing.classList.remove('leaving');
+        outgoing.classList.remove('leaving', 'to-left', 'to-right');
         incoming.classList.remove('from-left');
       }, 600);
     }
@@ -938,7 +943,9 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
   .hero-slide { position: absolute; inset: 0; transform: translateX(100%); transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0; }
   .hero-slide.from-left { transform: translateX(-100%); }
   .hero-slide.active { transform: translateX(0); z-index: 2; }
-  .hero-slide.leaving { transform: translateX(0); z-index: 1; transition: none; }
+  .hero-slide.leaving { z-index: 1; }
+  .hero-slide.leaving.to-left { transform: translateX(-100%); }
+  .hero-slide.leaving.to-right { transform: translateX(100%); }
   .hero-slide.instant { transition: none !important; }
 
   .hero-bottom-left { position: absolute; bottom: 2rem; left: 2rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
