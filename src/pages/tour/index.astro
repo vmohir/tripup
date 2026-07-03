@@ -24,10 +24,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
       <div class="hero-bottom-left">
         <div class="hero-slide-nav" id="heroSlideNav" style="display:none">
           <button class="hero-slide-btn" id="heroPrevBtn" aria-label="قبلی">
-            <ChevronLeft size={20} strokeWidth={2.5} />
+            <ChevronRight size={20} strokeWidth={2.5} />
           </button>
           <button class="hero-slide-btn" id="heroNextBtn" aria-label="بعدی">
-            <ChevronRight size={20} strokeWidth={2.5} />
+            <ChevronLeft size={20} strokeWidth={2.5} />
           </button>
         </div>
       </div>
@@ -449,22 +449,31 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
     const slideNav = document.getElementById('heroSlideNav')!;
     slideNav.style.display = slides.length > 1 ? '' : 'none';
 
-    function goToSlide(nextIdx: number) {
+    function goToSlide(nextIdx: number, dir: 'next' | 'prev') {
       if (nextIdx === slideIdx) return;
       const outgoing = slides[slideIdx];
       const incoming = slides[nextIdx];
+      // RTL: next = slide comes from left; prev = slide comes from right (default)
+      const fromLeft = dir === 'next';
+      incoming.classList.add('instant');
+      incoming.classList.toggle('from-left', fromLeft);
+      incoming.classList.remove('leaving', 'active');
+      incoming.offsetWidth; // force reflow so initial position is applied before transition
+      incoming.classList.remove('instant');
       outgoing.classList.remove('active');
       outgoing.classList.add('leaving');
-      incoming.classList.remove('leaving');
       incoming.classList.add('active');
       slideIdx = nextIdx;
-      setTimeout(() => outgoing.classList.remove('leaving'), 700);
+      setTimeout(() => {
+        outgoing.classList.remove('leaving');
+        incoming.classList.remove('from-left');
+      }, 600);
     }
 
     (document.getElementById('heroPrevBtn') as HTMLButtonElement).onclick =
-      () => goToSlide((slideIdx - 1 + slides.length) % slides.length);
+      () => goToSlide((slideIdx - 1 + slides.length) % slides.length, 'prev');
     (document.getElementById('heroNextBtn') as HTMLButtonElement).onclick =
-      () => goToSlide((slideIdx + 1) % slides.length);
+      () => goToSlide((slideIdx + 1) % slides.length, 'next');
 
     // Hero text
     document.getElementById('heroTitle')!.textContent = title;
@@ -926,9 +935,10 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
   .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%); z-index: 3; }
   .hero-content { position: relative; z-index: 4; color: white; padding-bottom: 2.5rem; }
 
-  .hero-slide { position: absolute; inset: 0; transform: translateY(-100%); transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0; }
-  .hero-slide.active { transform: translateY(0); z-index: 2; }
-  .hero-slide.leaving { transform: translateY(0); z-index: 1; transition: none; }
+  .hero-slide { position: absolute; inset: 0; transform: translateX(100%); transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); z-index: 0; }
+  .hero-slide.from-left { transform: translateX(-100%); }
+  .hero-slide.active { transform: translateX(0); z-index: 2; }
+  .hero-slide.leaving { transform: translateX(0); z-index: 1; transition: none; }
   .hero-slide.instant { transition: none !important; }
 
   .hero-bottom-left { position: absolute; bottom: 2rem; left: 2rem; z-index: 5; display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; }
