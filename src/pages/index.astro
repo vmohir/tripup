@@ -94,7 +94,7 @@ import { Phone } from '@lucide/astro';
 <script>
   import { getSiteData } from '../scripts/siteApi';
   import { withImageFallback } from '../scripts/imageWithFallback';
-  import { MapPin, Calendar, Bus, Car, House, Hotel, TentTree, Tent, Mountain, School, ArrowUpRight, UserRoundArrowLeft } from 'lucide';
+  import { MapPin, Calendar, Bus, Car, House, Hotel, TentTree, Tent, Mountain, School, ArrowUpRight, Users } from 'lucide';
   const DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
   type IconNode = [string, Record<string, string>][];
@@ -184,7 +184,7 @@ import { Phone } from '@lucide/astro';
     const cap = t.remainingCapacity ?? 0;
     const capClass = cap <= 5 ? 'meta-item meta-urgent' : 'meta-item';
     const capLabel = cap <= 5 ? `تنها ${toPer(cap)} جای خالی` : `${toPer(cap)} جای خالی`;
-    const capHtml = `<div class="${capClass}">${iconSvg(UserRoundArrowLeft, 13)} ${capLabel}</div>`;
+    const capHtml = `<div class="${capClass}">${iconSvg(Users, 13)} ${capLabel}</div>`;
     const vehicle = tagVehicle(t.tags);
     const acc = tagAcc(t.tags);
     const vehicleHtml = vehicle ? `<div class="meta-item">${iconSvg(vehicle.icon, 13)} ${vehicle.label}</div>` : '';
