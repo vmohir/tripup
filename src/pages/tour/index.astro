@@ -75,14 +75,6 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
                 </div>
               </div>
               <button class="submit-btn" id="nextBtn" disabled>ادامه — اطلاعات مسافران</button>
-              <p class="form-note">
-                <Shield size={13} strokeWidth={2} />
-                پرداخت از طریق درگاه امن وین‌اوپر
-              </p>
-              <button type="button" class="cancel-policy-link" id="cancelPolicyBtn">
-                <Info size={12} strokeWidth={2} />
-                سیاست کنسلی
-              </button>
             </div>
           </div>
 
@@ -104,12 +96,19 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
                 <button type="submit" class="submit-btn" id="submitBtn">پرداخت آنلاین</button>
               </div>
               <div id="submitError" class="submit-error" style="display:none"></div>
-              <p class="form-note">
-                <Shield size={13} strokeWidth={2} />
-                پرداخت از طریق درگاه امن وین‌اوپر
-              </p>
             </div>
           </form>
+        </div>
+
+        <div class="booking-footer-notes">
+          <p class="form-note">
+            <Shield size={13} strokeWidth={2} />
+            پرداخت از طریق درگاه امن وین‌اوپر
+          </p>
+          <button type="button" class="cancel-policy-link" id="cancelPolicyBtn">
+            <Info size={12} strokeWidth={2} />
+            سیاست کنسلی
+          </button>
         </div>
 
         <div class="contact-card">
@@ -934,6 +933,7 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
   .submit-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(217, 119, 6, 0.4); }
   .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+  .booking-footer-notes { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
   .form-note { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 0.75rem; color: var(--stone-400); text-align: center; }
 
   .cancel-policy-link { background: none; border: none; padding: 0; color: var(--stone-400); font-size: 0.78rem; font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s; }
