@@ -251,7 +251,7 @@ import { Phone } from '@lucide/astro';
     sessionStorage.setItem('pending_tour', JSON.stringify({
       id:       t.id,
       title:    t.title,
-      photo:    t.photos?.[0] ?? t.photo,
+      photo:    t.photo,
       cityName: t.cityName ?? t.startCity,
       start:    t.start    ?? t.startTime,
       end:      t.end      ?? t.endTime,

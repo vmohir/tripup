@@ -418,7 +418,14 @@ import { Shield, Phone, ChevronLeft, ChevronRight, ArrowRight, Info, X, Users, L
     const heroOverlay = heroContainer.querySelector('.hero-overlay')!;
     heroContainer.querySelectorAll('.hero-slide, #heroImg').forEach(el => el.remove());
 
-    const photoUrls = ((data.photos as string[]) ?? []).map(p => imgUrl(p, 1200)).filter(Boolean);
+    // Put the home-screen photo first so the already-loaded image shows immediately
+    const rawPhotos: string[] = ((data.photos as string[]) ?? []).filter(Boolean);
+    const preferPhoto = getQuickTour(data.id)?.photo as string | undefined;
+    if (preferPhoto) {
+      const idx = rawPhotos.indexOf(preferPhoto);
+      if (idx > 0) rawPhotos.unshift(rawPhotos.splice(idx, 1)[0]);
+    }
+    const photoUrls = rawPhotos.map(p => imgUrl(p, 1200)).filter(Boolean);
     const slides: HTMLDivElement[] = [];
 
     photoUrls.forEach((url, i) => {
